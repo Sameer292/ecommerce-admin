@@ -46,12 +46,29 @@ const ProductName = ({ product, currency }: { product: ProductListRow; currency:
 	</div>
 );
 
-const productColumns = (currency: string, zone: string): Column<ProductListRow>[] => [
+type Selection = { selected: string[]; toggle: (id: string) => void };
+const productColumns = (
+	currency: string,
+	zone: string,
+	selection?: Selection,
+): Column<ProductListRow>[] => [
 	{
 		label: "Product",
 		className: "min-w-35",
 		sort: "name.asc",
-		cell: (product) => <ProductName currency={currency} product={product} />,
+		cell: (product) => (
+			<div className="flex items-center gap-3">
+				{selection && (
+					<input
+						type="checkbox"
+						aria-label={`Select ${product.name}`}
+						checked={selection.selected.includes(product.id)}
+						onChange={() => selection.toggle(product.id)}
+					/>
+				)}
+				<ProductName currency={currency} product={product} />
+			</div>
+		),
 	},
 	{
 		label: "Category",
@@ -87,6 +104,7 @@ const productColumns = (currency: string, zone: string): Column<ProductListRow>[
 ];
 
 export const ProductTable = ({
+	selection,
 	rows,
 	currency,
 	zone,
@@ -94,6 +112,7 @@ export const ProductTable = ({
 	emptyAction,
 	sorting,
 }: {
+	selection?: Selection;
 	rows: ProductListRow[];
 	currency: string;
 	zone: string;
@@ -103,7 +122,7 @@ export const ProductTable = ({
 }) => (
 	<DataTable<ProductListRow>
 		sorting={sorting}
-		columns={productColumns(currency, zone)}
+		columns={productColumns(currency, zone, selection)}
 		rows={rows}
 		label="Products"
 		emptyAction={emptyAction}

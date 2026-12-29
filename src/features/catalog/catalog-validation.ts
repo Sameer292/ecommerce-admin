@@ -195,3 +195,8 @@ export const collectionFormSchema = catalogFormSchema.extend({
 	seoTitle: ZString().trim().max(120),
 	seoDescription: ZString().trim().max(320),
 });
+
+export const assignCollectionSchema = ZObject({
+	collectionId: ZUuid(),
+	productIds: jsonField.pipe(ids.min(1).max(100)),
+});

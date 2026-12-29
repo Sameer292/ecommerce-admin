@@ -3,8 +3,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { formDataSchema, idSchema } from "@/lib/validation";
 import { requireStaff, withStaffMutation } from "@/features/auth/session.server";
 import { mutate } from "@/server/mutation.server";
-import { collectionFormSchema, collectionSearchSchema } from "./catalog-validation";
 import {
+	assignCollectionSchema,
+	collectionFormSchema,
+	collectionSearchSchema,
+} from "./catalog-validation";
+import {
+	addCollectionProducts,
 	productOptions,
 	deleteCollection,
 	findCollection,
@@ -51,3 +56,13 @@ export const readCollectionProducts = createServerFn().handler(async () => {
 	await requireStaff("manageCommerce");
 	return productOptions();
 });
+
+export const assignCollection = createServerFn({ method: "POST" })
+	.validator(formDataSchema)
+	.handler(({ data }) =>
+		withStaffMutation("manageCommerce", (staff) =>
+			mutate(assignCollectionSchema, data, ({ collectionId, productIds }) =>
+				addCollectionProducts(collectionId, productIds, staff.id),
+			),
+		),
+	);

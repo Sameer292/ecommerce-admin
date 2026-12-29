@@ -126,3 +126,44 @@ export const deleteCollection = (id: string, staffId?: string) =>
 	inStaffAudit(staffId, async (transaction) =>
 		transaction.delete(collections).where(eq(collections.id, id)),
 	);
+
+export const addCollectionProducts = (
+	collectionId: string,
+	productIds: string[],
+	staffId: string,
+) =>
+	inStaffAudit(staffId, async (transaction) => {
+		const locked = await transaction
+			.select({ id: products.id })
+			.from(products)
+			.where(and(isNull(products.variantOf), inArray(products.id, productIds)))
+			.orderBy(products.id)
+			.for("update");
+		if (locked.length !== productIds.length)
+			throw new ActionError("Refresh and choose existing parent products.");
+		const [group] = await transaction
+			.select({ id: collections.id })
+			.from(collections)
+			.where(eq(collections.id, collectionId))
+			.for("update");
+		if (!group) throw new ActionError("Refresh and choose an existing collection.");
+		const added = await transaction
+			.insert(collectionProducts)
+			.values(productIds.map((productId) => ({ collectionId, productId, position: 2147483647 })))
+			.onConflictDoNothing()
+			.returning({ id: collectionProducts.productId });
+		if (!added.length) return;
+		await transaction
+			.update(products)
+			.set({ version: sql`${products.version}+1` })
+			.where(
+				inArray(
+					products.id,
+					added.map((row) => row.id),
+				),
+			);
+		await transaction
+			.update(collections)
+			.set({ version: sql`${collections.version}+1` })
+			.where(eq(collections.id, collectionId));
+	});
