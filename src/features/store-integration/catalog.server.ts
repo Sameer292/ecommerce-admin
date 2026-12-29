@@ -1,4 +1,5 @@
-import { and, asc, eq, exists, ilike, inArray, isNull, or } from "drizzle-orm";
+import { collections, collectionProducts } from "@/db/schema/catalog";
+import { sql, and, asc, eq, exists, ilike, inArray, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db/client.server";
 import { availableStock, categories, products, productSlugs } from "@/db/schema/catalog";
@@ -70,10 +71,35 @@ const publishedCatalog = async (request: Request) => {
 	const params = new URL(request.url).searchParams;
 	const { q, page, category } = productSearchSchema.parse(Object.fromEntries(params));
 	const pattern = searchPattern(q);
+	const collection = params.get("collection");
+	const groups = await db
+		.select({
+			id: collections.id,
+			slug: collections.slug,
+			name: collections.name,
+			description: collections.description,
+			imageUrl: collections.imageUrl,
+			seoTitle: collections.seoTitle,
+			seoDescription: collections.seoDescription,
+		})
+		.from(collections)
+		.where(eq(collections.status, "active"))
+		.orderBy(collections.name, collections.id);
+	const group = groups.find((row) => row.slug === collection);
+	const membership = db
+		.select({ position: collectionProducts.position })
+		.from(collectionProducts)
+		.where(
+			and(
+				eq(collectionProducts.productId, products.id),
+				eq(collectionProducts.collectionId, group?.id ?? "00000000-0000-0000-0000-000000000000"),
+			),
+		);
 	const searchVariant = alias(products, "search_variant");
 	const where = and(
 		eq(products.status, "active"),
 		isNull(products.variantOf),
+		collection === null ? undefined : group ? exists(membership) : sql`false`,
 		category ? eq(products.categoryId, category) : undefined,
 		q
 			? or(
@@ -100,7 +126,7 @@ const publishedCatalog = async (request: Request) => {
 			.from(products)
 			.leftJoin(categories, eq(products.categoryId, categories.id))
 			.where(where)
-			.orderBy(asc(products.name), asc(products.id))
+			.orderBy(...(group ? [asc(sql`(${membership})`)] : []), asc(products.name), asc(products.id))
 			.limit(pageSize)
 			.offset(pageOffset(page)),
 		db.$count(products, where),
@@ -109,6 +135,7 @@ const publishedCatalog = async (request: Request) => {
 	const authority = env.STORE_INVENTORY_AUTHORITY;
 	const variants = await variantsByProduct(items.map(({ id }) => id));
 	return {
+		collections: groups,
 		items: items.map((item) => ({ ...publicStock(item), variants: variants.get(item.id) ?? [] })),
 		page,
 		pageSize,

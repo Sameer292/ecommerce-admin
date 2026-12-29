@@ -928,6 +928,24 @@ test("stock and order writes serialize retries and roll back failed changes", {
 			"stock-operator",
 		);
 		assert.deepEqual((await findCollection(featuredOption.id)).selected, [parentId, published.id]);
+		const catalogGroup = async (slug: string) =>
+			(
+				await handleStoreCatalog({
+					request: new Request(`http://localhost/api/store/catalog?collection=${slug}`, {
+						headers: { authorization: `Bearer ${replacement}` },
+					}),
+				})
+			).json();
+		const resultGroup = await catalogGroup("featured");
+		assert.deepEqual(
+			resultGroup.collections.map((row: { slug: string }) => row.slug),
+			["featured"],
+		);
+		assert.deepEqual(
+			resultGroup.items.map((row: { id: string }) => row.id),
+			[parentId],
+		);
+		assert.equal((await catalogGroup("seasonal")).total, 0);
 	} finally {
 		await connection.end({ timeout: 1 });
 		if (originalUrl === undefined) delete process.env.DATABASE_URL;
