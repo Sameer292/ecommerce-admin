@@ -2,6 +2,7 @@ import { useListReturn } from "@/components/admin/record-link";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { MembershipPicker, type Memberships } from "./membership-picker";
 import { AdminForm } from "@/components/admin/admin-form";
 import { NotesField } from "@/components/admin/form-fields";
 import { FormSection } from "@/components/admin/form-section";
@@ -52,9 +53,13 @@ const CollectionFields = ({ collection }: { collection?: Collection }) => (
 
 export const CollectionForm = ({
 	collection,
+	options,
+	selected = [],
 	editable,
 }: {
 	collection?: Collection;
+	options: Memberships["options"];
+	selected?: string[];
 	editable: boolean;
 }) => {
 	const [version] = useState(collection?.version);
@@ -74,6 +79,7 @@ export const CollectionForm = ({
 				<input type="hidden" name="id" value={collection?.id ?? ""} />
 				{collection && <input type="hidden" name="version" value={version} />}
 				<CollectionFields collection={collection} />
+				<MembershipPicker options={options} selected={selected} ordered />
 			</AdminForm>
 		</div>
 	);

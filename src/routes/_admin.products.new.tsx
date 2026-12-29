@@ -7,7 +7,7 @@ import { ProductForm } from "@/features/catalog/product-form";
 import { readNewProduct } from "@/features/catalog/products.functions";
 
 const NewProductPage = () => {
-	const { categories, draft } = Route.useLoaderData();
+	const { memberships, categories, draft } = Route.useLoaderData();
 	const { duplicate, variantOf } = Route.useSearch();
 	const { store } = Route.useRouteContext();
 	return (
@@ -26,6 +26,7 @@ const NewProductPage = () => {
 			/>
 			<ProductForm
 				key={variantOf ?? duplicate ?? "new"}
+				memberships={memberships}
 				categories={categories}
 				draft={draft}
 				currency={store.currency}

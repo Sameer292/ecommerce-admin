@@ -34,7 +34,13 @@ const CollectionPage = () => {
 					/>
 				)}
 			</DetailHeading>
-			<CollectionForm key={collection.id} collection={collection} editable={editable} />
+			<CollectionForm
+				key={collection.id}
+				options={collection.options}
+				selected={collection.selected}
+				collection={collection}
+				editable={editable}
+			/>
 		</>
 	);
 };

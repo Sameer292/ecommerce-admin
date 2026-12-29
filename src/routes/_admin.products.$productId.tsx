@@ -65,7 +65,8 @@ const ProductActions = ({
 };
 
 const ProductPage = () => {
-	const { product, categories, hasHistory, managedImage, variants } = Route.useLoaderData();
+	const { product, memberships, categories, hasHistory, managedImage, variants } =
+		Route.useLoaderData();
 	const { staff, store } = Route.useRouteContext();
 	const editable = can(staff.role, "manageCommerce");
 	return (
@@ -97,6 +98,7 @@ const ProductPage = () => {
 				key={product.id}
 				product={product}
 				managedImage={managedImage}
+				memberships={memberships}
 				categories={categories}
 				currency={store.currency}
 				editable={editable}

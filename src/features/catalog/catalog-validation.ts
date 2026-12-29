@@ -109,6 +109,19 @@ export const categoryFormSchema = catalogFormSchema.extend({
 export const httpsImageUrlPattern = "[Hh][Tt][Tt][Pp][Ss]://.+";
 const imageUrlError = "Enter an HTTPS image URL.";
 
+export const jsonField = ZString()
+	.max(500000)
+	.transform((text, ctx): unknown => {
+		try {
+			return JSON.parse(text);
+		} catch {
+			ctx.addIssue({ code: "custom", message: "Invalid form data." });
+			return undefined;
+		}
+	});
+const ids = ZArray(ZUuid())
+	.max(5000)
+	.refine((items) => new Set(items).size === items.length, "Remove duplicate selections.");
 export const productFormSchema = catalogFormSchema
 	.extend({
 		name: ZString().trim().min(1, "Enter a product name.").max(120),
@@ -136,6 +149,8 @@ export const productFormSchema = catalogFormSchema
 		price: ZString().trim().min(1, "Enter a price.").max(24),
 		variantOf: ZUuid().optional(),
 		variantOptions: variantOptionsSchema,
+		collectionIds: jsonField.pipe(ids).optional(),
+		newCollection: ZString().trim().max(120).optional(),
 	})
 	.refine(({ variantOf, variantOptions }) => Boolean(variantOf) === Boolean(variantOptions), {
 		path: ["variantOptions"],
@@ -152,6 +167,7 @@ export const collectionFormSchema = catalogFormSchema.extend({
 	name: productFormSchema.shape.name,
 	status: productFormSchema.shape.status,
 	imageUrl: productFormSchema.shape.imageUrl,
+	productIds: jsonField.pipe(ids).optional(),
 	seoTitle: ZString().trim().max(120),
 	seoDescription: ZString().trim().max(320),
 });

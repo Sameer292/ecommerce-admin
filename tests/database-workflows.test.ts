@@ -878,6 +878,56 @@ test("stock and order writes serialize retries and roll back failed changes", {
 		const exportedCsv = await new Response(await exportCatalogCsv()).text();
 		assert.equal(exportedCsv.split("\r\n")[0], header);
 		assert.match(exportedCsv, /"CSV-TEST","'=Escaped sample"/);
+		const { saveCollection, collectionOptions, findCollection } = await import(
+			"../src/features/catalog/collections.server"
+		);
+		const group = {
+			id: undefined,
+			name: "Featured",
+			slug: "featured",
+			description: "",
+			status: "active" as const,
+			seoTitle: "",
+			seoDescription: "",
+			imageUrl: "",
+		};
+		await saveCollection(group, "stock-operator");
+		const [featuredOption] = (await collectionOptions()).options;
+		const parent = {
+			...variant,
+			sku: "GROUP-ITEM",
+			slug: "group-item",
+			variantOf: undefined,
+			variantOptions: undefined,
+		};
+		const parentId = await saveProduct(
+			{ ...parent, collectionIds: [featuredOption.id], newCollection: "Seasonal" },
+			"stock-operator",
+		);
+		assert.equal((await collectionOptions(parentId)).selected.length, 2);
+		const featured = await findCollection(featuredOption.id);
+		assert.deepEqual(featured.selected, [parentId]);
+		await saveProduct({ ...parent, id: parentId, version: 0, collectionIds: [] }, "stock-operator");
+		assert.equal((await collectionOptions(parentId)).selected.length, 0);
+		await assert.rejects(
+			saveCollection({
+				...group,
+				id: featuredOption.id,
+				version: featured.version,
+				productIds: [parentId],
+			}),
+			/changed/,
+		);
+		await saveCollection(
+			{
+				...group,
+				id: featuredOption.id,
+				version: featured.version + 1,
+				productIds: [parentId, published.id],
+			},
+			"stock-operator",
+		);
+		assert.deepEqual((await findCollection(featuredOption.id)).selected, [parentId, published.id]);
 	} finally {
 		await connection.end({ timeout: 1 });
 		if (originalUrl === undefined) delete process.env.DATABASE_URL;

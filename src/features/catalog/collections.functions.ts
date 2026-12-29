@@ -5,6 +5,7 @@ import { requireStaff, withStaffMutation } from "@/features/auth/session.server"
 import { mutate } from "@/server/mutation.server";
 import { collectionFormSchema, collectionSearchSchema } from "./catalog-validation";
 import {
+	productOptions,
 	deleteCollection,
 	findCollection,
 	listCollections,
@@ -23,8 +24,8 @@ export const readCollection = createServerFn()
 	.handler(async ({ data }) => {
 		await requireStaff();
 		const collection = await findCollection(data.id);
-		if (!collection) throw notFound();
-		return collection;
+		if (!collection?.id) throw notFound();
+		return { ...collection, options: await productOptions() };
 	});
 
 export const writeCollection = createServerFn({ method: "POST" })
@@ -46,3 +47,7 @@ export const removeCollection = createServerFn({ method: "POST" })
 			}),
 		),
 	);
+export const readCollectionProducts = createServerFn().handler(async () => {
+	await requireStaff("manageCommerce");
+	return productOptions();
+});

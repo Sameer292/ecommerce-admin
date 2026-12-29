@@ -1,4 +1,5 @@
-import { and, asc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
+import { products } from "@/db/schema/catalog";
+import { isNull, inArray, and, asc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
 import { inStaffAudit } from "@/db/audit-actor.server";
 import { db } from "@/db/client.server";
 import { alphabetical, orderBySort } from "@/db/sort.server";
@@ -41,33 +42,83 @@ export const listCollections = async ({ page, q, sort, perPage }: CollectionSear
 	return { rows, total };
 };
 
-export const collectionOptions = () =>
+export const productOptions = () =>
 	db
-		.select({ id: collections.id, name: collections.name })
-		.from(collections)
-		.orderBy(asc(collections.name), asc(collections.id));
+		.select({ id: products.id, name: sql<string>`${products.name} || ' · ' || ${products.sku}` })
+		.from(products)
+		.where(isNull(products.variantOf))
+		.orderBy(products.name, products.sku);
+export const collectionOptions = async (productId?: string) => {
+	const selected = productId
+		? await db.select().from(collectionProducts).where(eq(collectionProducts.productId, productId))
+		: [];
+	return {
+		selected: selected.map((row) => row.collectionId),
+		options: await db
+			.select({ id: collections.id, name: collections.name })
+			.from(collections)
+			.orderBy(asc(collections.name), asc(collections.id)),
+	};
+};
 
 export const findCollection = async (id: string) => {
 	const [collection] = await db
 		.select({ ...getTableColumns(collections), productCount })
 		.from(collections)
 		.where(eq(collections.id, id));
-	return collection;
+	const members = await db
+		.select()
+		.from(collectionProducts)
+		.where(eq(collectionProducts.collectionId, id))
+		.orderBy(collectionProducts.position, collectionProducts.id);
+	return { ...collection, selected: members.map((row) => row.productId) };
 };
 
 export const saveCollection = async (
-	{ id, version, ...values }: CollectionValues,
+	{ id, version, productIds, ...values }: CollectionValues,
 	staffId?: string,
 ) => {
 	return inStaffAudit(staffId, async (transaction) => {
-		if (!id) return transaction.insert(collections).values(values);
-		const [updated] = await transaction
-			.update(collections)
-			.set({ ...values, version: sql`${collections.version} + 1` })
-			.where(and(eq(collections.id, id), eq(collections.version, version ?? -1)))
-			.returning({ id: collections.id });
-		if (!updated)
-			throw new ActionError("This collection changed or was removed. Refresh before saving.");
+		if (!id) {
+			const [created] = await transaction
+				.insert(collections)
+				.values(values)
+				.returning({ id: collections.id });
+			id = created.id;
+		} else {
+			const [updated] = await transaction
+				.update(collections)
+				.set({ ...values, version: sql`${collections.version} + 1` })
+				.where(and(eq(collections.id, id), eq(collections.version, version ?? -1)))
+				.returning({ id: collections.id });
+			if (!updated)
+				throw new ActionError("This collection changed or was removed. Refresh before saving.");
+		}
+		if (productIds) {
+			const current = await transaction
+				.select()
+				.from(collectionProducts)
+				.where(eq(collectionProducts.collectionId, id))
+				.orderBy(collectionProducts.position, collectionProducts.id);
+			if (JSON.stringify(current.map((row) => row.productId)) === JSON.stringify(productIds))
+				return;
+			const affected = [...new Set([...productIds, ...current.map((row) => row.productId)])];
+			if (affected.length) {
+				const changed = await transaction
+					.update(products)
+					.set({ version: sql`${products.version}+1` })
+					.where(and(isNull(products.variantOf), inArray(products.id, affected)))
+					.returning({ id: products.id });
+				if (changed.length !== affected.length)
+					throw new ActionError("Choose existing parent products.");
+			}
+			await transaction.delete(collectionProducts).where(eq(collectionProducts.collectionId, id));
+			const collectionId = id;
+			if (productIds.length)
+				await transaction
+					.insert(collectionProducts)
+					.values(productIds.map((productId, position) => ({ collectionId, productId, position })));
+		}
 	});
 };
 

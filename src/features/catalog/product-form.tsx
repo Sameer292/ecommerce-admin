@@ -2,6 +2,7 @@ import { useListReturn } from "@/components/admin/record-link";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { MembershipPicker, type Memberships } from "./membership-picker";
 import { AdminForm } from "@/components/admin/admin-form";
 import { FormSection } from "@/components/admin/form-section";
 import { NotesField, TextField } from "@/components/admin/form-fields";
@@ -20,6 +21,7 @@ type ProductDefaults = Pick<
 > & { slug?: string; publishedAt?: Date | null };
 
 type ProductFormProps = {
+	memberships: Memberships;
 	product?: Product;
 	draft?: ProductDefaults & { managedImage?: string; imageSourceId?: string; variantOf?: string };
 	managedImage?: string;
@@ -107,6 +109,7 @@ const ProductSettings = ({
 export const ProductForm = ({
 	product,
 	draft,
+	memberships,
 	managedImage,
 	categories,
 	currency,
@@ -194,6 +197,7 @@ export const ProductForm = ({
 							setPublication((previous) => ({ ...previous, status: value ?? "draft" }))
 						}
 					/>
+					{!variantOf && <MembershipPicker {...memberships} />}
 					<ProductPublication fields={publication} photo={photo} currency={currency} />
 				</div>
 			</div>

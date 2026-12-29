@@ -1,4 +1,6 @@
-import { and, eq, gt, gte, ilike, lte, or, sql } from "drizzle-orm";
+import { suggestSlug } from "./slug";
+import { collections, collectionProducts } from "@/db/schema/catalog";
+import { isNull, inArray, and, eq, gt, gte, ilike, lte, or, sql } from "drizzle-orm";
 import { inStaffAudit } from "@/db/audit-actor.server";
 import { db } from "@/db/client.server";
 import { alphabetical, orderBySort } from "@/db/sort.server";
@@ -122,9 +124,53 @@ export const saveProduct = async (values: ProductValues, staffId?: string, image
 	const currency = await getStoreCurrency();
 	const priceMinor = parseMoneyInput(values.price, currency);
 	if (priceMinor === null) throw new ActionError(`Enter a valid ${currency} price.`, "price");
-	return inStaffAudit(staffId, (transaction) =>
-		persistProduct(transaction, values, priceMinor, imageKey),
-	);
+	const { collectionIds, newCollection, ...product } = values;
+	return inStaffAudit(staffId, async (transaction) => {
+		const productId = await persistProduct(transaction, product, priceMinor, imageKey);
+		if (collectionIds || newCollection) {
+			if (product.variantOf) throw new ActionError("Assign collections on the parent product.");
+			const selected = new Set(collectionIds);
+			if (newCollection) {
+				const slug = suggestSlug(newCollection);
+				if (!slug)
+					throw new ActionError("Create this collection with a custom slug in Collections.");
+				const [created] = await transaction
+					.insert(collections)
+					.values({ name: newCollection, slug })
+					.returning({ id: collections.id });
+				selected.add(created.id);
+			}
+			const current = await transaction
+				.select()
+				.from(collectionProducts)
+				.where(eq(collectionProducts.productId, productId));
+			const removed = current.filter((row) => !selected.delete(row.collectionId));
+			const changed = [...selected, ...removed.map((row) => row.collectionId)];
+			if (changed.length)
+				await transaction
+					.update(collections)
+					.set({ version: sql`${collections.version}+1` })
+					.where(inArray(collections.id, changed));
+			if (removed.length)
+				await transaction.delete(collectionProducts).where(
+					inArray(
+						collectionProducts.id,
+						removed.map((row) => row.id),
+					),
+				);
+			if (selected.size)
+				await transaction
+					.insert(collectionProducts)
+					.values(
+						[...selected].map((collectionId) => ({
+							collectionId,
+							productId,
+							position: 2147483647,
+						})),
+					);
+		}
+		return productId;
+	});
 };
 
 export const productVariantKey = (variantOptions: Product["variantOptions"] | undefined) =>
@@ -161,7 +207,11 @@ export const persistProduct = async (
 			if ((await transaction.$count(products, eq(products.variantOf, variantOf))) >= 100)
 				throw new ActionError("A product can have up to 100 variants.");
 		}
-		return transaction.insert(products).values({ ...values, ...variant, priceMinor, imageKey });
+		const [created] = await transaction
+			.insert(products)
+			.values({ ...values, ...variant, priceMinor, imageKey })
+			.returning({ id: products.id });
+		return created.id;
 	}
 	const [updated] = await transaction
 		.update(products)
@@ -178,12 +228,13 @@ export const persistProduct = async (
 			and(
 				eq(products.id, id),
 				eq(products.version, version ?? -1),
-				variantOf ? eq(products.variantOf, variantOf) : undefined,
+				variantOf ? eq(products.variantOf, variantOf) : isNull(products.variantOf),
 			),
 		)
 		.returning({ id: products.id });
 	if (!updated)
 		throw new ActionError("This product changed or was removed. Refresh before saving.");
+	return updated.id;
 };
 
 export const deleteProduct = (id: string, staffId?: string) =>
