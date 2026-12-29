@@ -34,7 +34,13 @@ const productFilter = (
 ) => {
 	const pattern = searchPattern(q);
 	return and(
-		q ? or(ilike(products.name, pattern), ilike(products.sku, pattern)) : undefined,
+		q
+			? or(
+					ilike(products.name, pattern),
+					ilike(products.sku, pattern),
+					ilike(sql`${products.variantOptions}::text`, pattern),
+				)
+			: undefined,
 		status ? eq(products.status, status) : undefined,
 		category ? eq(products.categoryId, category) : undefined,
 		minPriceMinor === undefined ? undefined : gte(products.priceMinor, minPriceMinor),
@@ -88,6 +94,89 @@ export const listProducts = async (
 			imageUrl: productImageUrl(imageKey, imageUrl),
 		})),
 		total,
+	};
+};
+
+export const listCatalog = async (search: ProductSearch) => {
+	const family = sql<string>`coalesce(${products.variantOf},${products.id})`;
+	const matching = db
+		.select({ id: family })
+		.from(products)
+		.where(productFilter({ ...search, category: undefined }, search.availability));
+	const where = and(
+		isNull(products.variantOf),
+		search.category ? eq(products.categoryId, search.category) : undefined,
+		search.collection
+			? inArray(
+					products.id,
+					db
+						.select({ id: collectionProducts.productId })
+						.from(collectionProducts)
+						.where(eq(collectionProducts.collectionId, search.collection)),
+				)
+			: undefined,
+		inArray(products.id, matching),
+	);
+	const totals = db
+		.select({
+			id: family.as("family_id"),
+			minimum: sql<number>`min(${products.priceMinor})`.mapWith(Number).as("minimum"),
+			maximum: sql<number>`max(${products.priceMinor})`.mapWith(Number).as("maximum"),
+			units: sql<number>`sum(${availableStock})`.mapWith(Number).as("units"),
+		})
+		.from(products)
+		.groupBy(family)
+		.as("totals");
+	const [items, total] = await Promise.all([
+		db
+			.select({
+				...columns,
+				priceMinor: totals.minimum,
+				maxPriceMinor: totals.maximum,
+				availableStock: totals.units,
+			})
+			.from(products)
+			.innerJoin(totals, eq(products.id, totals.id))
+			.leftJoin(categories, eq(products.categoryId, categories.id))
+			.where(where)
+			.orderBy(
+				...orderBySort(
+					{ ...productSortColumns, price: totals.minimum, stock: totals.units },
+					search.sort ?? defaultAddedSort,
+					products.id,
+				),
+			)
+			.limit(search.perPage ?? pageSize)
+			.offset(pageOffset(search.page, search.perPage)),
+		db.$count(products, where),
+	]);
+	const children = items.length
+		? await db
+				.select({
+					id: products.id,
+					variantOf: products.variantOf,
+					sku: products.sku,
+					name: products.name,
+					priceMinor: products.priceMinor,
+					availableStock,
+					status: products.status,
+				})
+				.from(products)
+				.where(
+					inArray(
+						products.variantOf,
+						items.map((item) => item.id),
+					),
+				)
+				.orderBy(products.sku)
+		: [];
+	return {
+		total,
+		rows: items.map(({ imageKey, imageUrl, ...item }) => ({
+			...item,
+			imageUrl: productImageUrl(imageKey, imageUrl),
+			variants: children.filter((child) => child.variantOf === item.id),
+		})),
 	};
 };
 

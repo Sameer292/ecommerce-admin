@@ -86,6 +86,7 @@ test("adds an independent SKU and option values to a product", async ({ page }) 
 	await page.getByRole("button", { name: "Create product" }).click();
 	await expect(page).toHaveURL(/\/products\/?$/);
 	await page.goto("/products?q=Alpine", { waitUntil: "domcontentloaded" });
+	await page.locator("summary").filter({ hasText: "variants" }).first().click();
 	await expect(page.getByRole("row").filter({ hasText: sku })).toContainText(
 		"Alpine Travel Mug variant",
 	);

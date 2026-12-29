@@ -15,6 +15,7 @@ type ProductListProps = ListPage<ProductListRow> & {
 	currency: string;
 	zone: string;
 	categories: CategoryOption[];
+	collections: CategoryOption[];
 	onSearch: (search: ProductSearch) => void;
 };
 

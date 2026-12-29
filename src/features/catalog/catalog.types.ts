@@ -15,6 +15,10 @@ export type ProductListRow = Pick<
 	Product,
 	"id" | "createdAt" | "name" | "sku" | "imageUrl" | "status" | "priceMinor" | "stock"
 > & {
+	maxPriceMinor?: number;
+	variants?: (Pick<Product, "id" | "sku" | "name" | "priceMinor" | "status"> & {
+		availableStock: number;
+	})[];
 	categoryName: string | null;
 	availableStock: number;
 };

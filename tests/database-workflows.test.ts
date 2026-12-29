@@ -994,6 +994,13 @@ test("stock and order writes serialize retries and roll back failed changes", {
 		assert.equal(changedSize.priceMinor, 1400);
 		assert.equal(changedSize.availableStock, 2);
 		assert.equal(changedSize.status, "draft");
+		const { listCatalog } = await import("../src/features/catalog/products.server");
+		const grouped = await listCatalog({ page: 1, q: "TEE-L", sort: "stock.desc" });
+		assert.equal(grouped.total, 1);
+		assert.equal(grouped.rows[0].id, teeId);
+		assert.equal(grouped.rows[0].availableStock, 5);
+		assert.equal(grouped.rows[0].variants.length, 2);
+		assert.equal((await listCatalog({ page: 1, q: "", collection: featuredOption.id })).total, 2);
 	} finally {
 		await connection.end({ timeout: 1 });
 		if (originalUrl === undefined) delete process.env.DATABASE_URL;

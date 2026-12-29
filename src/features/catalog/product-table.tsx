@@ -7,7 +7,7 @@ import { defaultAddedSort } from "@/lib/sort";
 import type { ProductListRow } from "./catalog.types";
 import { ProductPhoto, ProductStatus } from "./product-labels";
 
-const ProductName = ({ product }: { product: ProductListRow }) => (
+const ProductName = ({ product, currency }: { product: ProductListRow; currency: string }) => (
 	<div className="flex items-center gap-3">
 		<ProductPhoto imageUrl={product.imageUrl} />
 		<div className="flex min-w-0 flex-col">
@@ -20,6 +20,28 @@ const ProductName = ({ product }: { product: ProductListRow }) => (
 				{product.name}
 			</RecordLink>
 			<span className="text-xs whitespace-nowrap text-muted-foreground">{product.sku}</span>
+			{!!product.variants?.length && (
+				<details className="text-sm">
+					<summary className="cursor-pointer">{product.variants.length} variants</summary>
+					<ul className="flex flex-col gap-2 py-2">
+						{product.variants.map((child) => (
+							<li key={child.id}>
+								<RecordLink
+									className="underline"
+									to="/products/$productId"
+									params={{ productId: child.id }}
+								>
+									{child.name} · {child.sku}
+								</RecordLink>
+								<p className="text-xs text-muted-foreground">
+									{formatMoney(child.priceMinor, currency)} · {child.availableStock} available ·{" "}
+									{child.status}
+								</p>
+							</li>
+						))}
+					</ul>
+				</details>
+			)}
 		</div>
 	</div>
 );
@@ -29,7 +51,7 @@ const productColumns = (currency: string, zone: string): Column<ProductListRow>[
 		label: "Product",
 		className: "min-w-35",
 		sort: "name.asc",
-		cell: (product) => <ProductName product={product} />,
+		cell: (product) => <ProductName currency={currency} product={product} />,
 	},
 	{
 		label: "Category",
@@ -45,7 +67,10 @@ const productColumns = (currency: string, zone: string): Column<ProductListRow>[
 		label: "Price",
 		sort: "price.asc",
 		className: "text-left tabular-nums",
-		cell: (product) => formatMoney(product.priceMinor, currency),
+		cell: (product) =>
+			product.maxPriceMinor !== undefined && product.maxPriceMinor !== product.priceMinor
+				? `${formatMoney(product.priceMinor, currency)} – ${formatMoney(product.maxPriceMinor, currency)}`
+				: formatMoney(product.priceMinor, currency),
 	},
 	{
 		label: "Available",

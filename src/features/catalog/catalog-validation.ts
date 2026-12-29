@@ -13,7 +13,7 @@ import { maxMinorAmount, parseMoneyInput } from "@/lib/money";
 import { pageSearchSchema } from "@/lib/pagination";
 import { sortSchema } from "@/lib/sort";
 import { editVersionSchema, optionalId } from "@/lib/validation";
-import { categoryIcons, productStatuses } from "./catalog-options";
+import { stockFilters, categoryIcons, productStatuses } from "./catalog-options";
 
 export const categorySearchSchema = pageSearchSchema.extend({
 	sort: sortSchema("name", "slug", "count"),
@@ -26,6 +26,8 @@ export const productSearchSchema = pageSearchSchema
 		sort: sortSchema("name", "category", "price", "stock", "date"),
 		status: ZEnum(productStatuses).optional().catch(undefined),
 		category: ZUuid().optional().catch(undefined),
+		collection: ZUuid().optional().catch(undefined),
+		availability: ZEnum(stockFilters).optional().catch(undefined),
 		minPriceMinor: priceBound,
 		maxPriceMinor: priceBound,
 	})

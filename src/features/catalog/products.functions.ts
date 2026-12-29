@@ -20,7 +20,7 @@ import {
 	deleteProduct,
 	findProduct,
 	listProductVariants,
-	listProducts,
+	listCatalog,
 	productHasHistory,
 	saveProduct,
 } from "./products.server";
@@ -29,8 +29,12 @@ export const readProducts = createServerFn()
 	.validator(productSearchSchema)
 	.handler(async ({ data }) => {
 		await requireStaff();
-		const [page, categories] = await Promise.all([listProducts(data), categoryOptions()]);
-		return { ...page, categories };
+		const [page, categories, groups] = await Promise.all([
+			listCatalog(data),
+			categoryOptions(),
+			collectionOptions(),
+		]);
+		return { ...page, categories, collections: groups.options };
 	});
 
 export const readNewProduct = createServerFn()
