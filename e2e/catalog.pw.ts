@@ -121,3 +121,40 @@ test("previews, imports, and exports a catalog CSV with duplicate feedback", asy
 	await expect(page.getByText("This SKU exists. Use update mode to edit it.")).toBeVisible();
 	await expect(page.getByRole("button", { name: "Import products" })).toHaveCount(0);
 });
+
+test("creates a variant matrix and edits collection membership", async ({ page }) => {
+	await signIn(page, "/products/new");
+	const suffix = crypto.randomUUID().slice(0, 8);
+	const name = `Matrix shirt ${suffix}`;
+	const sku = `SHIRT-${suffix.toUpperCase()}`;
+	const group = `Summer ${suffix}`;
+	await page.locator('input[name="name"]').fill(name);
+	await page.locator('input[name="sku"]').fill(sku);
+	await page.locator('input[name="price"]').fill("15");
+	await page.locator('input[name="newCollection"]').fill(group);
+	for (const [option, values] of [
+		["Color", "Black, Blue"],
+		["Size", "S, M"],
+	]) {
+		await page.getByRole("button", { name: "Add option" }).click();
+		await page.getByLabel("Option name").last().fill(option);
+		await page.getByLabel("Values separated by commas").last().fill(values);
+	}
+	await page.getByRole("button", { name: "Generate variants" }).click();
+	await page.getByRole("button", { name: "Exclude" }).last().click();
+	await page.getByLabel("Stock to add per variant").fill("4");
+	await page.getByRole("button", { name: "Apply to all 3" }).click();
+	await page.getByRole("button", { name: "Create product" }).click();
+	await expect(page).toHaveURL(/\/products\/?$/);
+	await page.goto(`/products?q=${sku}-BLACK-S`);
+	await page.getByRole("link", { name, exact: true }).click();
+	await expect(page.getByRole("table", { name: "Product variants" }).getByRole("row")).toHaveCount(
+		4,
+	);
+	await page.getByRole("button", { name: `Remove ${group}` }).click();
+	await page.getByRole("button", { name: "Save product" }).click();
+	await expect(page).toHaveURL(/\/products\?q=/);
+	await page.getByRole("link", { name, exact: true }).click();
+	await page.getByLabel("Find collections").fill(group);
+	await expect(page.getByRole("button", { name: `+ ${group}` })).toBeVisible();
+});
