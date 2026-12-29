@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { MembershipPicker, type Memberships } from "./membership-picker";
+import { VariantEditor, type SavedVariants } from "./variant-editor";
 import { AdminForm } from "@/components/admin/admin-form";
 import { FormSection } from "@/components/admin/form-section";
 import { NotesField, TextField } from "@/components/admin/form-fields";
@@ -21,6 +22,7 @@ type ProductDefaults = Pick<
 > & { slug?: string; publishedAt?: Date | null };
 
 type ProductFormProps = {
+	variants?: SavedVariants;
 	memberships: Memberships;
 	product?: Product;
 	draft?: ProductDefaults & { managedImage?: string; imageSourceId?: string; variantOf?: string };
@@ -109,6 +111,7 @@ const ProductSettings = ({
 export const ProductForm = ({
 	product,
 	draft,
+	variants = [],
 	memberships,
 	managedImage,
 	categories,
@@ -132,7 +135,17 @@ export const ProductForm = ({
 	const save = useServerFn(writeProduct);
 	return (
 		<AdminForm
-			onSave={editable ? (data) => save({ data }) : undefined}
+			onSave={
+				editable
+					? async (data) =>
+							data.get("pendingOptions")
+								? {
+										success: false as const,
+										error: "Generate variants or remove unfinished options before saving.",
+									}
+								: save({ data })
+					: undefined
+			}
 			onSuccess={() => navigate({ href: returnHref })}
 			cancelHref={returnHref}
 			stickyActions
@@ -201,6 +214,15 @@ export const ProductForm = ({
 					<ProductPublication fields={publication} photo={photo} currency={currency} />
 				</div>
 			</div>
+			{editable && !variantOf && (
+				<VariantEditor
+					parentId={product?.id}
+					saved={variants}
+					currency={currency}
+					price={publication.price}
+					status={publication.status}
+				/>
+			)}
 		</AdminForm>
 	);
 };

@@ -90,9 +90,9 @@ test("adds an independent SKU and option values to a product", async ({ page }) 
 		"Alpine Travel Mug variant",
 	);
 	await page.getByRole("link", { name: "Alpine Travel Mug", exact: true }).click();
-	const variant = page.getByRole("listitem").filter({ hasText: sku });
+	const variant = page.getByRole("row").filter({ has: page.locator(`input[value="${sku}"]`) });
 	await expect(
-		variant.getByRole("link", { name: `Size Large · Color Blue ${suffix}` }),
+		variant.getByRole("link", { name: `Size: Large Color: Blue ${suffix}` }),
 	).toBeVisible();
 });
 

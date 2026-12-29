@@ -96,6 +96,7 @@ const ProductPage = () => {
 			)}
 			<ProductForm
 				key={product.id}
+				variants={variants}
 				product={product}
 				managedImage={managedImage}
 				memberships={memberships}
@@ -103,7 +104,7 @@ const ProductPage = () => {
 				currency={store.currency}
 				editable={editable}
 			/>
-			{!product.variantOf && (
+			{!editable && !product.variantOf && (
 				<ProductVariants
 					id={product.id}
 					rows={variants}
