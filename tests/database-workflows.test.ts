@@ -946,6 +946,54 @@ test("stock and order writes serialize retries and roll back failed changes", {
 			[parentId],
 		);
 		assert.equal((await catalogGroup("seasonal")).total, 0);
+		const { productFormSchema } = await import("../src/features/catalog/catalog-validation");
+		const makeBatch = (sku: string) =>
+			productFormSchema.parse({
+				...parent,
+				id: "",
+				sku: "TEE",
+				slug: "tee",
+				categoryId: "",
+				variantBatch: JSON.stringify(
+					["S", "L"].map((size, index) => ({
+						options: `Size: ${size}`,
+						sku: index ? sku : "TEE-S",
+						status: "active",
+						price: "12",
+						imageUrl: "",
+						delta: 3,
+					})),
+				),
+			});
+		await assert.rejects(saveProduct(makeBatch("TEE-S"), "stock-operator"));
+		const tee = makeBatch("TEE-L");
+		const teeId = await saveProduct(tee, "stock-operator");
+		const sizes = await listProductVariants(teeId);
+		assert.equal(sizes.length, 2);
+		assert.equal(sizes[0].availableStock, 3);
+		const size = sizes[0];
+		await saveProduct(
+			{
+				...tee,
+				id: teeId,
+				version: 0,
+				variantBatch: [
+					{
+						id: size.id,
+						version: size.version,
+						price: "14",
+						status: "draft",
+						sku: size.sku,
+						delta: -1,
+					},
+				],
+			},
+			"stock-operator",
+		);
+		const changedSize = (await listProductVariants(teeId))[0];
+		assert.equal(changedSize.priceMinor, 1400);
+		assert.equal(changedSize.availableStock, 2);
+		assert.equal(changedSize.status, "draft");
 	} finally {
 		await connection.end({ timeout: 1 });
 		if (originalUrl === undefined) delete process.env.DATABASE_URL;

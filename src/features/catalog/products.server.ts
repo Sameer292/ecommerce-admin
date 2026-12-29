@@ -1,3 +1,6 @@
+import { productVariantKey } from "./variant-options";
+export { productVariantKey } from "./variant-options";
+import { adjustStockInTransaction } from "../inventory/inventory.server";
 import { suggestSlug } from "./slug";
 import { collections, collectionProducts } from "@/db/schema/catalog";
 import { isNull, inArray, and, eq, gt, gte, ilike, lte, or, sql } from "drizzle-orm";
@@ -13,7 +16,7 @@ import { defaultAddedSort } from "@/lib/sort";
 import type { InventorySearch } from "@/features/inventory/inventory.types";
 import { getStoreCurrency } from "@/features/settings/store-currency.server";
 import { ActionError } from "@/server/mutation.server";
-import type { Product, ProductSearch, ProductValues, StockFilter } from "./catalog.types";
+import type { ProductSearch, ProductValues, StockFilter } from "./catalog.types";
 import { productImageUrl } from "./product-media.server";
 
 export const lowStock = lte(availableStock, products.lowStockThreshold);
@@ -101,6 +104,8 @@ export const listProductVariants = (id: string) =>
 			sku: products.sku,
 			priceMinor: products.priceMinor,
 			status: products.status,
+			version: products.version,
+			publishedAt: products.publishedAt,
 			variantOptions: products.variantOptions,
 			availableStock,
 		})
@@ -124,9 +129,72 @@ export const saveProduct = async (values: ProductValues, staffId?: string, image
 	const currency = await getStoreCurrency();
 	const priceMinor = parseMoneyInput(values.price, currency);
 	if (priceMinor === null) throw new ActionError(`Enter a valid ${currency} price.`, "price");
-	const { collectionIds, newCollection, ...product } = values;
+	const { collectionIds, newCollection, variantBatch, ...product } = values;
 	return inStaffAudit(staffId, async (transaction) => {
 		const productId = await persistProduct(transaction, product, priceMinor, imageKey);
+		if (variantBatch?.length) {
+			if (product.variantOf || !staffId)
+				throw new ActionError("Manage variants from a parent product.");
+			for (const row of variantBatch) {
+				const amount = parseMoneyInput(row.price, currency);
+				if (amount === null)
+					throw new ActionError(`Enter a valid ${currency} price for ${row.sku}.`);
+				let childId: string;
+				if ("id" in row) {
+					const [changed] = await transaction
+						.update(products)
+						.set({
+							sku: row.sku,
+							status: row.status,
+							priceMinor: amount,
+							version: sql`${products.version}+1`,
+							updatedAt: new Date(),
+						})
+						.where(
+							and(
+								eq(products.id, row.id),
+								eq(products.variantOf, productId),
+								eq(products.version, row.version),
+							),
+						)
+						.returning({ id: products.id });
+					if (!changed) throw new ActionError(`Variant ${row.sku} changed. Refresh before saving.`);
+					childId = changed.id;
+				} else {
+					const suffix = suggestSlug(row.sku) || crypto.randomUUID();
+					const name = [product.name, ...row.options.map((item) => item.value)]
+						.join(" · ")
+						.slice(0, 120)
+						.replace(/[\uD800-\uDBFF]$/, "");
+					childId = await persistProduct(
+						transaction,
+						{
+							id: undefined,
+							categoryId: product.categoryId,
+							description: product.description,
+							name,
+							slug: `${product.slug.slice(0, 99 - suffix.length).replace(/-$/, "")}-${suffix}`,
+							sku: row.sku,
+							price: row.price,
+							status: row.status,
+							imageUrl: row.imageUrl,
+							variantOf: productId,
+							variantOptions: row.options,
+						},
+						amount,
+					);
+				}
+				if (row.delta)
+					await adjustStockInTransaction(transaction, {
+						id: crypto.randomUUID(),
+						productId: childId,
+						staffId,
+						delta: row.delta,
+						reason: "Variant stock adjustment",
+						reference: product.sku,
+					});
+			}
+		}
 		if (collectionIds || newCollection) {
 			if (product.variantOf) throw new ActionError("Assign collections on the parent product.");
 			const selected = new Set(collectionIds);
@@ -159,31 +227,17 @@ export const saveProduct = async (values: ProductValues, staffId?: string, image
 					),
 				);
 			if (selected.size)
-				await transaction
-					.insert(collectionProducts)
-					.values(
-						[...selected].map((collectionId) => ({
-							collectionId,
-							productId,
-							position: 2147483647,
-						})),
-					);
+				await transaction.insert(collectionProducts).values(
+					[...selected].map((collectionId) => ({
+						collectionId,
+						productId,
+						position: 2147483647,
+					})),
+				);
 		}
 		return productId;
 	});
 };
-
-export const productVariantKey = (variantOptions: Product["variantOptions"] | undefined) =>
-	variantOptions
-		? JSON.stringify(
-				variantOptions
-					.map(({ name, value }) => [
-						name.normalize("NFKC").toLowerCase(),
-						value.normalize("NFKC").toLowerCase(),
-					])
-					.sort(([left], [right]) => (left < right ? -1 : left === right ? 0 : 1)),
-			)
-		: undefined;
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 

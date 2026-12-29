@@ -122,35 +122,57 @@ export const jsonField = ZString()
 const ids = ZArray(ZUuid())
 	.max(5000)
 	.refine((items) => new Set(items).size === items.length, "Remove duplicate selections.");
-export const productFormSchema = catalogFormSchema
-	.extend({
-		name: ZString().trim().min(1, "Enter a product name.").max(120),
-		sku: ZString()
-			.trim()
-			.min(1, "Enter a SKU.")
-			.max(80)
-			.transform((value) => value.toUpperCase()),
-		imageUrl: ZString()
-			.trim()
-			.max(2_000)
-			.pipe(
-				ZUnion(
-					[
-						ZLiteral(""),
-						ZString()
-							.regex(new RegExp(`^${httpsImageUrlPattern}$`), imageUrlError)
-							.pipe(ZUrl({ protocol: /^https$/, error: imageUrlError })),
-					],
-					{ error: imageUrlError },
-				),
+const productFields = catalogFormSchema.extend({
+	name: ZString().trim().min(1, "Enter a product name.").max(120),
+	sku: ZString()
+		.trim()
+		.min(1, "Enter a SKU.")
+		.max(80)
+		.transform((value) => value.toUpperCase()),
+	imageUrl: ZString()
+		.trim()
+		.max(2_000)
+		.pipe(
+			ZUnion(
+				[
+					ZLiteral(""),
+					ZString()
+						.regex(new RegExp(`^${httpsImageUrlPattern}$`), imageUrlError)
+						.pipe(ZUrl({ protocol: /^https$/, error: imageUrlError })),
+				],
+				{ error: imageUrlError },
 			),
-		categoryId: ZUnion([ZUuid(), ZLiteral("")]).transform((value) => value || null),
-		status: ZEnum(productStatuses),
-		price: ZString().trim().min(1, "Enter a price.").max(24),
-		variantOf: ZUuid().optional(),
-		variantOptions: variantOptionsSchema,
-		collectionIds: jsonField.pipe(ids).optional(),
-		newCollection: ZString().trim().max(120).optional(),
+		),
+	categoryId: ZUnion([ZUuid(), ZLiteral("")]).transform((value) => value || null),
+	status: ZEnum(productStatuses),
+	price: ZString().trim().min(1, "Enter a price.").max(24),
+	variantOf: ZUuid().optional(),
+	variantOptions: variantOptionsSchema,
+	collectionIds: jsonField.pipe(ids).optional(),
+	newCollection: ZString().trim().max(120).optional(),
+});
+const variantRow = ZObject({
+	sku: productFields.shape.sku,
+	price: productFields.shape.price,
+	status: productFields.shape.status,
+	delta: ZInt().min(-1000000).max(1000000),
+});
+export const productFormSchema = productFields
+	.extend({
+		variantBatch: jsonField
+			.pipe(
+				ZArray(
+					ZUnion([
+						variantRow.extend({ id: ZUuid(), version: ZInt().min(0) }),
+						variantRow.extend({
+							options: variantOptionsSchema.unwrap(),
+							imageUrl: productFields.shape.imageUrl,
+							delta: ZInt().min(0).max(1000000),
+						}),
+					]),
+				).max(100),
+			)
+			.optional(),
 	})
 	.refine(({ variantOf, variantOptions }) => Boolean(variantOf) === Boolean(variantOptions), {
 		path: ["variantOptions"],
