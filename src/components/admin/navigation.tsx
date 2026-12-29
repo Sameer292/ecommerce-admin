@@ -34,6 +34,7 @@ const groups: { name: string; items: NavigationItem[] }[] = [
 		name: "Catalog",
 		items: [
 			{ to: "/products", label: "Products", icon: Package01Icon },
+			{ to: "/collections", label: "Collections", icon: ShoppingBasket01Icon },
 			{ to: "/categories", label: "Categories", icon: Folder01Icon },
 			{ to: "/inventory", label: "Inventory", icon: BoxesIcon },
 		],

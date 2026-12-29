@@ -1,0 +1,48 @@
+import { notFound } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { formDataSchema, idSchema } from "@/lib/validation";
+import { requireStaff, withStaffMutation } from "@/features/auth/session.server";
+import { mutate } from "@/server/mutation.server";
+import { collectionFormSchema, collectionSearchSchema } from "./catalog-validation";
+import {
+	deleteCollection,
+	findCollection,
+	listCollections,
+	saveCollection,
+} from "./collections.server";
+
+export const readCollections = createServerFn()
+	.validator(collectionSearchSchema)
+	.handler(async ({ data }) => {
+		await requireStaff();
+		return listCollections(data);
+	});
+
+export const readCollection = createServerFn()
+	.validator(idSchema)
+	.handler(async ({ data }) => {
+		await requireStaff();
+		const collection = await findCollection(data.id);
+		if (!collection) throw notFound();
+		return collection;
+	});
+
+export const writeCollection = createServerFn({ method: "POST" })
+	.validator(formDataSchema)
+	.handler(({ data }) =>
+		withStaffMutation("manageCommerce", (staff) =>
+			mutate(collectionFormSchema, data, (values) => saveCollection(values, staff.id), {
+				23505: "A collection already uses this slug.",
+			}),
+		),
+	);
+
+export const removeCollection = createServerFn({ method: "POST" })
+	.validator(formDataSchema)
+	.handler(({ data }) =>
+		withStaffMutation("manageCommerce", (staff) =>
+			mutate(idSchema, data, ({ id }) => deleteCollection(id, staff.id), {
+				23503: "Refresh the collection and try again.",
+			}),
+		),
+	);

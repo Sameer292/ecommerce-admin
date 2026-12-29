@@ -3,7 +3,7 @@ import { object as ZObject, string as ZString } from "zod";
 export const listReturnSearchSchema = ZObject({
 	returnTo: ZString()
 		.max(2_000)
-		.regex(/^\/(products|categories|customers|inventory|orders|team)(\?[^#]*)?$/)
+		.regex(/^\/(products|collections|categories|customers|inventory|orders|team)(\?[^#]*)?$/)
 		.optional()
 		.catch(undefined),
 });

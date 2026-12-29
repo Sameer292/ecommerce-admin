@@ -146,3 +146,12 @@ export const newProductSearchSchema = ZObject({
 	duplicate: ZUuid().optional().catch(undefined),
 	variantOf: ZUuid().optional().catch(undefined),
 });
+
+export const collectionSearchSchema = categorySearchSchema;
+export const collectionFormSchema = catalogFormSchema.extend({
+	name: productFormSchema.shape.name,
+	status: productFormSchema.shape.status,
+	imageUrl: productFormSchema.shape.imageUrl,
+	seoTitle: ZString().trim().max(120),
+	seoDescription: ZString().trim().max(320),
+});

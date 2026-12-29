@@ -26,6 +26,9 @@ import { Route as PasswordSetRouteImport } from './routes/password.set'
 import { Route as AdminCategoriesIndexRouteImport } from './routes/_admin.categories.index'
 import { Route as AdminCategoriesCategoryIdRouteImport } from './routes/_admin.categories.$categoryId'
 import { Route as AdminCategoriesNewRouteImport } from './routes/_admin.categories.new'
+import { Route as AdminCollectionsIndexRouteImport } from './routes/_admin.collections.index'
+import { Route as AdminCollectionsCollectionIdRouteImport } from './routes/_admin.collections.$collectionId'
+import { Route as AdminCollectionsNewRouteImport } from './routes/_admin.collections.new'
 import { Route as AdminCustomersIndexRouteImport } from './routes/_admin.customers.index'
 import { Route as AdminCustomersCustomerIdRouteImport } from './routes/_admin.customers.$customerId'
 import { Route as AdminInventoryIndexRouteImport } from './routes/_admin.inventory.index'
@@ -132,6 +135,22 @@ const AdminCategoriesCategoryIdRoute =
 const AdminCategoriesNewRoute = AdminCategoriesNewRouteImport.update({
   id: '/categories/new',
   path: '/categories/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCollectionsIndexRoute = AdminCollectionsIndexRouteImport.update({
+  id: '/collections/',
+  path: '/collections/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCollectionsCollectionIdRoute =
+  AdminCollectionsCollectionIdRouteImport.update({
+    id: '/collections/$collectionId',
+    path: '/collections/$collectionId',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminCollectionsNewRoute = AdminCollectionsNewRouteImport.update({
+  id: '/collections/new',
+  path: '/collections/new',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminCustomersIndexRoute = AdminCustomersIndexRouteImport.update({
@@ -264,6 +283,8 @@ export interface FileRoutesByFullPath {
   '/password/set': typeof PasswordSetRoute
   '/categories/$categoryId': typeof AdminCategoriesCategoryIdRoute
   '/categories/new': typeof AdminCategoriesNewRoute
+  '/collections/$collectionId': typeof AdminCollectionsCollectionIdRoute
+  '/collections/new': typeof AdminCollectionsNewRoute
   '/customers/$customerId': typeof AdminCustomersCustomerIdRoute
   '/inventory/$productId': typeof AdminInventoryProductIdRoute
   '/orders/$orderId': typeof AdminOrdersOrderIdRoute
@@ -280,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/api/store/notifications': typeof ApiStoreNotificationsRoute
   '/api/store/orders': typeof ApiStoreOrdersRoute
   '/categories/': typeof AdminCategoriesIndexRoute
+  '/collections/': typeof AdminCollectionsIndexRoute
   '/customers/': typeof AdminCustomersIndexRoute
   '/inventory/': typeof AdminInventoryIndexRoute
   '/orders/': typeof AdminOrdersIndexRoute
@@ -303,6 +325,8 @@ export interface FileRoutesByTo {
   '/password/set': typeof PasswordSetRoute
   '/categories/$categoryId': typeof AdminCategoriesCategoryIdRoute
   '/categories/new': typeof AdminCategoriesNewRoute
+  '/collections/$collectionId': typeof AdminCollectionsCollectionIdRoute
+  '/collections/new': typeof AdminCollectionsNewRoute
   '/customers/$customerId': typeof AdminCustomersCustomerIdRoute
   '/inventory/$productId': typeof AdminInventoryProductIdRoute
   '/orders/$orderId': typeof AdminOrdersOrderIdRoute
@@ -319,6 +343,7 @@ export interface FileRoutesByTo {
   '/api/store/notifications': typeof ApiStoreNotificationsRoute
   '/api/store/orders': typeof ApiStoreOrdersRoute
   '/categories': typeof AdminCategoriesIndexRoute
+  '/collections': typeof AdminCollectionsIndexRoute
   '/customers': typeof AdminCustomersIndexRoute
   '/inventory': typeof AdminInventoryIndexRoute
   '/orders': typeof AdminOrdersIndexRoute
@@ -345,6 +370,8 @@ export interface FileRoutesById {
   '/password/set': typeof PasswordSetRoute
   '/_admin/categories/$categoryId': typeof AdminCategoriesCategoryIdRoute
   '/_admin/categories/new': typeof AdminCategoriesNewRoute
+  '/_admin/collections/$collectionId': typeof AdminCollectionsCollectionIdRoute
+  '/_admin/collections/new': typeof AdminCollectionsNewRoute
   '/_admin/customers/$customerId': typeof AdminCustomersCustomerIdRoute
   '/_admin/inventory/$productId': typeof AdminInventoryProductIdRoute
   '/_admin/orders/$orderId': typeof AdminOrdersOrderIdRoute
@@ -361,6 +388,7 @@ export interface FileRoutesById {
   '/api/store/notifications': typeof ApiStoreNotificationsRoute
   '/api/store/orders': typeof ApiStoreOrdersRoute
   '/_admin/categories/': typeof AdminCategoriesIndexRoute
+  '/_admin/collections/': typeof AdminCollectionsIndexRoute
   '/_admin/customers/': typeof AdminCustomersIndexRoute
   '/_admin/inventory/': typeof AdminInventoryIndexRoute
   '/_admin/orders/': typeof AdminOrdersIndexRoute
@@ -387,6 +415,8 @@ export interface FileRouteTypes {
     | '/password/set'
     | '/categories/$categoryId'
     | '/categories/new'
+    | '/collections/$collectionId'
+    | '/collections/new'
     | '/customers/$customerId'
     | '/inventory/$productId'
     | '/orders/$orderId'
@@ -403,6 +433,7 @@ export interface FileRouteTypes {
     | '/api/store/notifications'
     | '/api/store/orders'
     | '/categories/'
+    | '/collections/'
     | '/customers/'
     | '/inventory/'
     | '/orders/'
@@ -426,6 +457,8 @@ export interface FileRouteTypes {
     | '/password/set'
     | '/categories/$categoryId'
     | '/categories/new'
+    | '/collections/$collectionId'
+    | '/collections/new'
     | '/customers/$customerId'
     | '/inventory/$productId'
     | '/orders/$orderId'
@@ -442,6 +475,7 @@ export interface FileRouteTypes {
     | '/api/store/notifications'
     | '/api/store/orders'
     | '/categories'
+    | '/collections'
     | '/customers'
     | '/inventory'
     | '/orders'
@@ -467,6 +501,8 @@ export interface FileRouteTypes {
     | '/password/set'
     | '/_admin/categories/$categoryId'
     | '/_admin/categories/new'
+    | '/_admin/collections/$collectionId'
+    | '/_admin/collections/new'
     | '/_admin/customers/$customerId'
     | '/_admin/inventory/$productId'
     | '/_admin/orders/$orderId'
@@ -483,6 +519,7 @@ export interface FileRouteTypes {
     | '/api/store/notifications'
     | '/api/store/orders'
     | '/_admin/categories/'
+    | '/_admin/collections/'
     | '/_admin/customers/'
     | '/_admin/inventory/'
     | '/_admin/orders/'
@@ -628,6 +665,27 @@ declare module '@tanstack/react-router' {
       path: '/categories/new'
       fullPath: '/categories/new'
       preLoaderRoute: typeof AdminCategoriesNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/collections/': {
+      id: '/_admin/collections/'
+      path: '/collections'
+      fullPath: '/collections/'
+      preLoaderRoute: typeof AdminCollectionsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/collections/$collectionId': {
+      id: '/_admin/collections/$collectionId'
+      path: '/collections/$collectionId'
+      fullPath: '/collections/$collectionId'
+      preLoaderRoute: typeof AdminCollectionsCollectionIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/collections/new': {
+      id: '/_admin/collections/new'
+      path: '/collections/new'
+      fullPath: '/collections/new'
+      preLoaderRoute: typeof AdminCollectionsNewRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/customers/': {
@@ -813,6 +871,8 @@ interface AdminRouteChildren {
   AdminTeamRoute: typeof AdminTeamRouteWithChildren
   AdminCategoriesCategoryIdRoute: typeof AdminCategoriesCategoryIdRoute
   AdminCategoriesNewRoute: typeof AdminCategoriesNewRoute
+  AdminCollectionsCollectionIdRoute: typeof AdminCollectionsCollectionIdRoute
+  AdminCollectionsNewRoute: typeof AdminCollectionsNewRoute
   AdminCustomersCustomerIdRoute: typeof AdminCustomersCustomerIdRoute
   AdminInventoryProductIdRoute: typeof AdminInventoryProductIdRoute
   AdminOrdersOrderIdRoute: typeof AdminOrdersOrderIdRoute
@@ -821,6 +881,7 @@ interface AdminRouteChildren {
   AdminProductsProductIdRoute: typeof AdminProductsProductIdRoute
   AdminProductsNewRoute: typeof AdminProductsNewRoute
   AdminCategoriesIndexRoute: typeof AdminCategoriesIndexRoute
+  AdminCollectionsIndexRoute: typeof AdminCollectionsIndexRoute
   AdminCustomersIndexRoute: typeof AdminCustomersIndexRoute
   AdminInventoryIndexRoute: typeof AdminInventoryIndexRoute
   AdminOrdersIndexRoute: typeof AdminOrdersIndexRoute
@@ -837,6 +898,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminTeamRoute: AdminTeamRouteWithChildren,
   AdminCategoriesCategoryIdRoute: AdminCategoriesCategoryIdRoute,
   AdminCategoriesNewRoute: AdminCategoriesNewRoute,
+  AdminCollectionsCollectionIdRoute: AdminCollectionsCollectionIdRoute,
+  AdminCollectionsNewRoute: AdminCollectionsNewRoute,
   AdminCustomersCustomerIdRoute: AdminCustomersCustomerIdRoute,
   AdminInventoryProductIdRoute: AdminInventoryProductIdRoute,
   AdminOrdersOrderIdRoute: AdminOrdersOrderIdRoute,
@@ -845,6 +908,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminProductsProductIdRoute: AdminProductsProductIdRoute,
   AdminProductsNewRoute: AdminProductsNewRoute,
   AdminCategoriesIndexRoute: AdminCategoriesIndexRoute,
+  AdminCollectionsIndexRoute: AdminCollectionsIndexRoute,
   AdminCustomersIndexRoute: AdminCustomersIndexRoute,
   AdminInventoryIndexRoute: AdminInventoryIndexRoute,
   AdminOrdersIndexRoute: AdminOrdersIndexRoute,
@@ -883,13 +947,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
