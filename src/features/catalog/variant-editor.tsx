@@ -1,3 +1,4 @@
+import { VariantSheet } from "./variant-sheet";
 import { useContext, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { FormSection } from "@/components/admin/form-section";
@@ -261,13 +262,9 @@ export const VariantEditor = ({
 									<TableRow key={row.key}>
 										<TableCell className="whitespace-pre-line">
 											{original ? (
-												<Link
-													className="underline"
-													to="/products/$productId"
-													params={{ productId: original.id }}
-												>
+												<VariantSheet variants={[original]} currency={currency}>
 													{row.options}
-												</Link>
+												</VariantSheet>
 											) : (
 												row.options
 											)}

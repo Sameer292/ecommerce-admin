@@ -131,3 +131,36 @@ export const removeProduct = createServerFn({ method: "POST" })
 			}),
 		),
 	);
+
+export const readVariantDetails = createServerFn()
+	.validator(idSchema)
+	.handler(async ({ data }) => {
+		await requireStaff();
+		const variant = await findProduct(data.id);
+		if (!variant?.variantOf) return null;
+		const {
+			name,
+			sku,
+			status,
+			priceMinor,
+			variantOptions,
+			stock,
+			reservedStock,
+			incomingStock,
+			damagedStock,
+			description,
+		} = variant;
+		return {
+			name,
+			sku,
+			status,
+			priceMinor,
+			variantOptions,
+			stock,
+			reservedStock,
+			incomingStock,
+			damagedStock,
+			description,
+			imageUrl: productImageUrl(variant.imageKey, variant.imageUrl),
+		};
+	});

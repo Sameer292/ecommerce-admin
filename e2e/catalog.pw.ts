@@ -85,16 +85,25 @@ test("adds an independent SKU and option values to a product", async ({ page }) 
 	await page.locator('input[name="slug"]').fill(`alpine-travel-mug-variant-${suffix}`);
 	await page.getByRole("button", { name: "Create product" }).click();
 	await expect(page).toHaveURL(/\/products\/?$/);
-	await page.goto("/products?q=Alpine", { waitUntil: "domcontentloaded" });
-	await page.locator("summary").filter({ hasText: "variants" }).first().click();
-	await expect(page.getByRole("row").filter({ hasText: sku })).toContainText(
-		"Alpine Travel Mug variant",
-	);
+	await page.goto(`/products?q=${sku}`, { waitUntil: "domcontentloaded" });
+	const parent = page
+		.getByRole("row")
+		.filter({ has: page.getByRole("link", { name: "Alpine Travel Mug", exact: true }) });
+	await parent.getByRole("button", { name: /^\d+ variants?$/ }).click();
+	const drawer = page.getByRole("dialog", { name: "Variant details" });
+	await expect(drawer).toBeVisible();
+	await expect(drawer.getByText(`SKU ${sku}`, { exact: true })).toBeVisible();
+	await expect(drawer.getByRole("link", { name: "View inventory" })).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(drawer).toBeHidden();
+	await expect(page).toHaveURL(new RegExp(`products[?]q=${sku}`));
 	await page.getByRole("link", { name: "Alpine Travel Mug", exact: true }).click();
 	const variant = page.getByRole("row").filter({ has: page.locator(`input[value="${sku}"]`) });
-	await expect(
-		variant.getByRole("link", { name: `Size: Large Color: Blue ${suffix}` }),
-	).toBeVisible();
+	await page.locator('input[name="name"]').fill("Unsaved parent");
+	await variant.getByRole("button", { name: `Size: Large Color: Blue ${suffix}` }).click();
+	await expect(drawer.getByText(`SKU ${sku}`, { exact: true })).toBeVisible();
+	await drawer.getByRole("button", { name: "Close" }).click();
+	await expect(page.locator('input[name="name"]')).toHaveValue("Unsaved parent");
 });
 
 test("previews, imports, and exports a catalog CSV with duplicate feedback", async ({ page }) => {

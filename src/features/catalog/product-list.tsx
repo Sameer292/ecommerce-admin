@@ -69,6 +69,7 @@ const ProductPage = (props: ProductListProps) => {
 				</AdminForm>
 			)}
 			<ProductTable
+				query={search.q}
 				selection={selection}
 				{...props}
 				sorting={listSorting(search, defaultAddedSort, productSearchSchema, onSearch)}
