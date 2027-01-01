@@ -1,7 +1,6 @@
 import { redirectInvalidPages } from "@/lib/pagination-redirect";
 import { pageSearchDefaults } from "@/lib/pagination";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { PageHeading } from "@/components/admin/page-heading";
 import { OrderList } from "@/features/orders/order-list";
 import { orderSearchSchema } from "@/features/orders/order-validation";
 import { readOrders } from "@/features/orders/orders.functions";
@@ -13,10 +12,7 @@ const OrdersPage = () => {
 	const navigate = Route.useNavigate();
 	return (
 		<>
-			<PageHeading
-				title="Orders"
-				description="Review payments, update fulfillment, and track shipments."
-			/>
+			<h1 className="sr-only">Orders</h1>
 			<OrderList
 				{...data}
 				search={search}

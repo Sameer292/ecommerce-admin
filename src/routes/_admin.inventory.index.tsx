@@ -1,7 +1,6 @@
 import { redirectInvalidPages } from "@/lib/pagination-redirect";
 import { pageSearchDefaults } from "@/lib/pagination";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { PageHeading } from "@/components/admin/page-heading";
 import { InventoryList } from "@/features/inventory/inventory-list";
 import { inventorySearchSchema } from "@/features/inventory/inventory-validation";
 import { readInventory } from "@/features/inventory/inventory.functions";
@@ -12,10 +11,7 @@ const InventoryPage = () => {
 	const navigate = Route.useNavigate();
 	return (
 		<>
-			<PageHeading
-				title="Inventory"
-				description="Track stock, spot low quantities, and review adjustments."
-			/>
+			<h1 className="sr-only">Inventory</h1>
 			<InventoryList {...data} search={search} onSearch={(search) => navigate({ search })} />
 		</>
 	);

@@ -6,7 +6,6 @@ import { ListControls } from "@/components/admin/list-controls";
 import { NewRecord } from "@/components/admin/new-record";
 import { ListPagination } from "@/components/admin/page-controls";
 import { listSorting } from "@/components/admin/table-sorting";
-import { PageHeading } from "@/components/admin/page-heading";
 import { can } from "@/features/auth/permissions";
 import { readCategories } from "@/features/catalog/categories.functions";
 import { categorySearchSchema } from "@/features/catalog/catalog-validation";
@@ -22,13 +21,21 @@ const CategoryList = () => {
 	const clear = () => update({ q: "", page: 1, sort, perPage: search.perPage });
 	return (
 		<div className="flex flex-col gap-4">
-			<ListControls
-				search={search}
-				placeholder="Search categories"
-				readSearch={(form) => categorySearchSchema.parse(Object.fromEntries(form))}
-				onSearch={update}
-				onClear={q ? clear : undefined}
-			/>
+			<h1 className="sr-only">Categories</h1>
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<div className="min-w-0 flex-1 basis-48">
+					<ListControls
+						search={search}
+						placeholder="Search categories"
+						readSearch={(form) => categorySearchSchema.parse(Object.fromEntries(form))}
+						onSearch={update}
+						onClear={q ? clear : undefined}
+					/>
+				</div>
+				{can(staff.role, "manageCommerce") && (
+					<NewRecord to="/categories/new" label="Add category" />
+				)}
+			</div>
 			<CategoryTable
 				sorting={listSorting(search, "name.asc", categorySearchSchema, update)}
 				rows={rows}
@@ -46,23 +53,6 @@ const CategoryList = () => {
 	);
 };
 
-const CategoriesPage = () => {
-	const { staff } = Route.useRouteContext();
-	return (
-		<>
-			<PageHeading
-				title="Categories"
-				description="Organize products into groups your storefront can use."
-			>
-				{can(staff.role, "manageCommerce") && (
-					<NewRecord to="/categories/new" label="Add category" />
-				)}
-			</PageHeading>
-			<CategoryList />
-		</>
-	);
-};
-
 export const Route = createFileRoute("/_admin/categories/")({
 	validateSearch: categorySearchSchema,
 	search: { middlewares: [stripSearchParams(pageSearchDefaults)] },
@@ -75,5 +65,5 @@ export const Route = createFileRoute("/_admin/categories/")({
 		redirectInvalidPages(location.pathname, { ...location.search, ...deps }, data.total);
 		return data;
 	},
-	component: CategoriesPage,
+	component: CategoryList,
 });
