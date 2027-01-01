@@ -41,12 +41,12 @@ export const PageHeading = ({
 }) => {
 	const section = useLocation({ select: ({ pathname }) => navigationTitle(pathname) });
 	return (
-		<header className="lg:sticky lg:top-0 lg:z-30 -mx-4 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b bg-background px-4 py-2 lg:-mx-6 lg:px-6 print:hidden">
+		<header className="relative lg:sticky lg:top-0 lg:z-30 -mx-4 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b bg-background px-4 py-2 lg:-mx-6 lg:px-6 print:hidden">
 			<div className="-ml-2 lg:hidden">
 				<MobileNav />
 			</div>
 			{leading}
-			<div className="min-w-0 flex-1 basis-28 lg:basis-48">
+			<div className="min-w-0 flex-1 basis-28 max-sm:pr-12 lg:basis-48">
 				<h1 className="font-heading text-xl font-bold tracking-tight wrap-anywhere">
 					{title ?? section}
 				</h1>
@@ -54,14 +54,15 @@ export const PageHeading = ({
 					<span className="block text-xs text-muted-foreground wrap-anywhere">{metadata}</span>
 				)}
 			</div>
-			<div className="order-2 ml-auto">
-				<ThemeToggle />
-			</div>
+
 			{children && (
-				<div className="order-last flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:order-1">
+				<div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 max-sm:basis-full sm:ml-auto">
 					{children}
 				</div>
 			)}
+			<div className="max-sm:absolute max-sm:top-2 max-sm:right-4">
+				<ThemeToggle />
+			</div>
 		</header>
 	);
 };

@@ -11,7 +11,7 @@ export const AuthLayout = ({
 	children,
 }: {
 	title: string;
-	description: string;
+	description?: string;
 	children: ReactNode;
 }) => (
 	<main className="grid min-h-svh place-items-center px-4 py-16">
@@ -19,14 +19,13 @@ export const AuthLayout = ({
 			<ThemeToggle />
 		</div>
 		<div className="flex w-full max-w-sm flex-col gap-6">
-			<div className="flex items-center justify-center gap-2.5">
-				<StoreMark />
-				<span className="font-heading text-lg font-semibold tracking-tight">Store admin</span>
-			</div>
 			<Card size="sm" className="gap-6 p-5 sm:p-6">
 				<CardHeader className="px-0">
-					<h1 className="font-heading text-xl font-bold">{title}</h1>
-					<CardDescription>{description}</CardDescription>
+					<div className="flex items-center gap-3">
+						<StoreMark />
+						<h1 className="font-heading text-xl font-bold">{title}</h1>
+					</div>
+					{description && <CardDescription>{description}</CardDescription>}
 				</CardHeader>
 				<CardContent className="px-0">
 					<ToastProvider>

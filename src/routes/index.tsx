@@ -6,7 +6,7 @@ import { readSignInStep } from "@/features/auth/session.functions";
 import { defaultRange, overviewSearchSchema } from "@/features/overview/overview-validation";
 
 const LoginPage = () => (
-	<AuthLayout title="Sign in" description="Use your staff account to access the store.">
+	<AuthLayout title="Sign in">
 		<LoginForm returnTo={Route.useSearch().returnTo} />
 		<Link to="/password/reset" className="mt-3 block w-fit text-sm font-medium underline">
 			Forgot password?
