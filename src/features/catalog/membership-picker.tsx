@@ -79,6 +79,9 @@ export const MembershipPicker = ({
 					<TextField
 						label={ordered ? "Find products by name or SKU" : "Find collections"}
 						value={query}
+						onKeyDown={(event) => {
+							if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault();
+						}}
 						onChange={(event) => setQuery(event.target.value)}
 					/>
 					<div className="flex max-h-48 flex-col gap-1 overflow-auto">
@@ -96,7 +99,15 @@ export const MembershipPicker = ({
 						{matches.length > 50 && (
 							<p className="text-sm">Showing 50 results. Refine your search.</p>
 						)}
-						{!matches.length && <p className="text-sm text-muted-foreground">No more matches</p>}
+						{!matches.length && (
+							<p className="text-sm text-muted-foreground">
+								{options.length === 0
+									? ordered
+										? "No products yet."
+										: "No collections yet."
+									: "No more matches"}
+							</p>
+						)}
 					</div>
 					{!ordered && (
 						<TextField

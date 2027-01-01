@@ -199,12 +199,14 @@ export const VariantEditor = ({
 				<>
 					<div className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
 						<TextField
+							name="bulkPrice"
 							label={`Bulk price (${currency})`}
 							inputMode="decimal"
 							value={bulkPrice}
 							onChange={(event) => setBulkPrice(event.target.value)}
 						/>
 						<TextField
+							name="bulkStock"
 							label="Stock to add per variant"
 							type="number"
 							min={0}
@@ -235,7 +237,7 @@ export const VariantEditor = ({
 						Stock changes are added to available units on save. Use negative numbers to reduce
 						existing stock. Open a saved variant to edit its image and options.
 					</p>
-					<Table aria-label="Product variants">
+					<Table scrollLabel="Product variants" aria-label="Product variants">
 						<TableHeader>
 							<TableRow>
 								{[

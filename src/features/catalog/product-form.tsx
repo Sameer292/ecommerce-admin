@@ -137,13 +137,20 @@ export const ProductForm = ({
 		<AdminForm
 			onSave={
 				editable
-					? async (data) =>
-							data.get("pendingOptions")
-								? {
-										success: false as const,
-										error: "Generate variants or remove unfinished options before saving.",
-									}
-								: save({ data })
+					? async (data) => {
+							if (data.get("pendingOptions"))
+								return {
+									success: false as const,
+									error: "Generate variants or remove unfinished options before saving.",
+								};
+							if (data.get("bulkPrice") || data.get("bulkStock"))
+								return {
+									success: false as const,
+									error:
+										"Apply the bulk changes to all variants or clear the bulk fields before saving.",
+								};
+							return save({ data });
+						}
 					: undefined
 			}
 			onSuccess={() => navigate({ href: returnHref })}
