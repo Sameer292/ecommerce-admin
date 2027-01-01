@@ -2,6 +2,7 @@ import { useListReturn } from "@/components/admin/record-link";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { FieldGroup } from "@/components/ui/field";
 import { AdminForm } from "@/components/admin/admin-form";
 import { NotesField } from "@/components/admin/form-fields";
 import { FormSection } from "@/components/admin/form-section";
@@ -12,8 +13,10 @@ import { CategoryIconField } from "./category-icon-field";
 
 const CategoryFields = ({ category }: { category?: Category }) => (
 	<FormSection title="Category details">
-		<CatalogNameFields initialName={category?.name} initialSlug={category?.slug} />
-		<CategoryIconField icon={category?.icon} />
+		<FieldGroup className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_0.65fr]">
+			<CatalogNameFields initialName={category?.name} initialSlug={category?.slug} />
+			<CategoryIconField icon={category?.icon} />
+		</FieldGroup>
 		<NotesField
 			name="description"
 			label="Description"
@@ -35,19 +38,17 @@ export const CategoryForm = ({
 	const returnHref = useListReturn("/categories");
 	const save = useServerFn(writeCategory);
 	return (
-		<div className="max-w-2xl">
-			<AdminForm
-				onSave={editable ? (data) => save({ data }) : undefined}
-				onSuccess={() => navigate({ href: returnHref })}
-				cancelHref={returnHref}
-				requireChanges={Boolean(category)}
-				submitLabel={category ? "Save category" : "Create category"}
-				successMessage={category ? "Category saved." : "Category created."}
-			>
-				<input type="hidden" name="id" value={category?.id ?? ""} />
-				{category && <input type="hidden" name="version" value={version} />}
-				<CategoryFields category={category} />
-			</AdminForm>
-		</div>
+		<AdminForm
+			onSave={editable ? (data) => save({ data }) : undefined}
+			onSuccess={() => navigate({ href: returnHref })}
+			cancelHref={returnHref}
+			requireChanges={Boolean(category)}
+			submitLabel={category ? "Save category" : "Create category"}
+			successMessage={category ? "Category saved." : "Category created."}
+		>
+			<input type="hidden" name="id" value={category?.id ?? ""} />
+			{category && <input type="hidden" name="version" value={version} />}
+			<CategoryFields category={category} />
+		</AdminForm>
 	);
 };
