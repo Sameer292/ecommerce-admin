@@ -1,3 +1,4 @@
+import { SelectField } from "@/components/admin/select-field";
 import { listSorting } from "@/components/admin/table-sorting";
 import { RecordLink } from "@/components/admin/record-link";
 import { ClearFilters, DataTable } from "@/components/admin/data-table";
@@ -27,6 +28,7 @@ const customerColumns = (zone: string, currency: string): Column<CustomerRow>[] 
 				<div className="flex flex-col gap-1 text-xs text-muted-foreground md:hidden">
 					<CustomerContact kind="email" value={row.email} />
 					{row.phone && <CustomerContact kind="phone" value={row.phone} />}
+					<span>Added {formatDate(row.createdAt, zone)}</span>
 				</div>
 			</div>
 		),
@@ -83,6 +85,23 @@ export const CustomerList = ({
 					: undefined
 			}
 		/>
+		<div className="md:hidden">
+			<SelectField
+				label="Sort customers"
+				value={search.sort ?? defaultAddedSort}
+				onValueChange={(sort) => onSearch(customerSearchSchema.parse({ ...search, page: 1, sort }))}
+				items={[
+					{ value: "date.desc", label: "Newest first" },
+					{ value: "date.asc", label: "Oldest first" },
+					{ value: "name.asc", label: "Name A–Z" },
+					{ value: "name.desc", label: "Name Z–A" },
+					{ value: "email.asc", label: "Email A–Z" },
+					{ value: "email.desc", label: "Email Z–A" },
+					{ value: "purchases.desc", label: "Highest net spend" },
+					{ value: "purchases.asc", label: "Lowest net spend" },
+				]}
+			/>
+		</div>
 		<DataTable
 			sorting={listSorting(search, defaultAddedSort, customerSearchSchema, onSearch)}
 			rows={rows}
