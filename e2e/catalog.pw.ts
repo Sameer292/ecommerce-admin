@@ -143,6 +143,8 @@ test("creates a variant matrix and edits collection membership", async ({ page }
 	await page.getByRole("button", { name: "Generate variants" }).click();
 	await page.getByRole("button", { name: "Exclude" }).last().click();
 	await page.getByLabel("Stock to add per variant").fill("4");
+	await page.getByRole("button", { name: "Create product" }).click();
+	await expect(page.getByText(/Apply the bulk changes/)).toBeVisible();
 	await page.getByRole("button", { name: "Apply to all 3" }).click();
 	await page.getByRole("button", { name: "Create product" }).click();
 	await expect(page).toHaveURL(/\/products\/?$/);
