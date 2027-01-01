@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { RecordLink } from "@/components/admin/record-link";
 
@@ -32,7 +33,16 @@ const collectionColumns: Column<CollectionListRow>[] = [
 		label: "Products",
 		sort: "count.desc",
 		className: "text-center",
-		cell: (row) => formatCount(row.productCount),
+		cell: (row) => (
+			<Link
+				to="/products"
+				search={{ collection: row.id, q: "", page: 1 }}
+				aria-label={`View ${row.name} products`}
+				className="tabular-nums hover:underline"
+			>
+				{formatCount(row.productCount)}
+			</Link>
+		),
 	},
 ];
 
