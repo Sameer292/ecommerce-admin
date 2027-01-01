@@ -67,20 +67,20 @@ export const CollectionForm = ({
 	const returnHref = useListReturn("/collections");
 	const save = useServerFn(writeCollection);
 	return (
-		<div className="max-w-2xl">
-			<AdminForm
-				onSave={editable ? (data) => save({ data }) : undefined}
-				onSuccess={() => navigate({ href: returnHref })}
-				cancelHref={returnHref}
-				requireChanges={Boolean(collection)}
-				submitLabel={collection ? "Save collection" : "Create collection"}
-				successMessage={collection ? "Collection saved." : "Collection created."}
-			>
-				<input type="hidden" name="id" value={collection?.id ?? ""} />
-				{collection && <input type="hidden" name="version" value={version} />}
+		<AdminForm
+			onSave={editable ? (data) => save({ data }) : undefined}
+			onSuccess={() => navigate({ href: returnHref })}
+			cancelHref={returnHref}
+			requireChanges={Boolean(collection)}
+			submitLabel={collection ? "Save collection" : "Create collection"}
+			successMessage={collection ? "Collection saved." : "Collection created."}
+		>
+			<input type="hidden" name="id" value={collection?.id ?? ""} />
+			{collection && <input type="hidden" name="version" value={version} />}
+			<div className="grid min-w-0 items-start gap-4 @4xl/main:grid-cols-2">
 				<CollectionFields collection={collection} />
 				<MembershipPicker options={options} selected={selected} ordered />
-			</AdminForm>
-		</div>
+			</div>
+		</AdminForm>
 	);
 };

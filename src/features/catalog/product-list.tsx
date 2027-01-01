@@ -4,7 +4,6 @@ import { useRouter } from "@tanstack/react-router";
 import { AdminForm } from "@/components/admin/admin-form";
 import { SelectField } from "@/components/admin/select-field";
 import { assignCollection } from "./collections.functions";
-import { NewRecord } from "@/components/admin/new-record";
 import { ClearFilters } from "@/components/admin/data-table";
 import { productSearchSchema } from "./catalog-validation";
 import { listSorting } from "@/components/admin/table-sorting";
@@ -81,8 +80,6 @@ const ProductPage = (props: ProductListProps) => {
 								onSearch({ q: "", page: 1, sort: search.sort, perPage: search.perPage })
 							}
 						/>
-					) : props.canCreate ? (
-						<NewRecord to="/products/new" label="Add product" />
 					) : undefined
 				}
 			/>

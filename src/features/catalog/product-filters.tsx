@@ -77,6 +77,7 @@ export const ProductFilters = ({
 					label="Collection"
 					name="collection"
 					value={search.collection}
+					className="min-w-0 max-md:w-full md:max-w-48"
 					items={[
 						{ value: "", label: "All collections" },
 						...collections.map((item) => ({ value: item.id, label: item.name })),
@@ -86,6 +87,7 @@ export const ProductFilters = ({
 					label="Availability"
 					name="availability"
 					value={search.availability}
+					className="min-w-0 max-md:w-full md:max-w-48"
 					items={[
 						{ value: "", label: "All stock" },
 						...stockFilters.map((value) => ({ value, label: stockFilterLabels[value] })),

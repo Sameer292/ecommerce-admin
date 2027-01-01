@@ -38,13 +38,7 @@ const CategoryList = () => {
 				sorting={listSorting(search, "name.asc", categorySearchSchema, update)}
 				rows={rows}
 				filtered={Boolean(q || page > 1)}
-				emptyAction={
-					q ? (
-						<ClearFilters onClear={clear} />
-					) : can(staff.role, "manageCommerce") ? (
-						<NewRecord to="/categories/new" label="Add category" />
-					) : undefined
-				}
+				emptyAction={q ? <ClearFilters onClear={clear} /> : undefined}
 			/>
 			<ListPagination total={total} search={search} onSearch={update} />
 		</>

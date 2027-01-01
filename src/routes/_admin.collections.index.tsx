@@ -38,13 +38,7 @@ const CollectionList = () => {
 				sorting={listSorting(search, "name.asc", collectionSearchSchema, update)}
 				rows={rows}
 				filtered={Boolean(q || page > 1)}
-				emptyAction={
-					q ? (
-						<ClearFilters onClear={clear} />
-					) : can(staff.role, "manageCommerce") ? (
-						<NewRecord to="/collections/new" label="Add collection" />
-					) : undefined
-				}
+				emptyAction={q ? <ClearFilters onClear={clear} /> : undefined}
 			/>
 			<ListPagination total={total} search={search} onSearch={update} />
 		</>
