@@ -82,7 +82,7 @@ const OrderPage = () => {
 		<>
 			<DetailHeading
 				title={`Order #${order.number}`}
-				description={`Placed ${formatDate(order.createdAt, store.timeZone)}`}
+				metadata={`Placed ${formatDate(order.createdAt, store.timeZone)}`}
 				back="/orders"
 				backLabel="Orders"
 			>

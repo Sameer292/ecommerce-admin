@@ -10,16 +10,21 @@ export const CustomerMerge = ({ customer }: { customer: Customer }) => {
 	const router = useRouter();
 	const merge = useServerFn(mergeCustomer);
 	return (
-		<details className="max-w-2xl space-y-3 rounded-xl border p-4">
-			<summary className="cursor-pointer font-medium">Merge this duplicate profile</summary>
-			<p className="text-sm text-muted-foreground">
+		<details className="rounded-xl border p-4 open:[&>summary]:mb-3">
+			<summary className="cursor-pointer font-medium">Merge duplicate profiles</summary>
+			<p className="mb-3 text-sm wrap-anywhere">
+				Duplicate to merge: <strong>{customer.email}</strong>
+			</p>
+			<p className="mb-4 text-sm text-muted-foreground">
 				Enter the email of the customer profile to keep. Orders and storefront identities move to
-				that profile. Existing order contact snapshots stay with their orders.
+				that profile. Original order contact details stay unchanged. The other profile keeps its own
+				contact details and notes. You cannot undo this merge in the admin.
 			</p>
 			<AdminForm
 				onSave={(data) => merge({ data })}
 				onSuccess={() => router.invalidate()}
-				submitLabel="Merge customer"
+				destructive
+				submitLabel="Merge into selected profile"
 				successMessage="Duplicate profile merged."
 			>
 				<input type="hidden" name="id" value={customer.id} />

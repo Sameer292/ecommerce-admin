@@ -7,25 +7,19 @@ import { ProductForm } from "@/features/catalog/product-form";
 import { readNewProduct } from "@/features/catalog/products.functions";
 
 const NewProductPage = () => {
-	const { categories, draft } = Route.useLoaderData();
+	const { memberships, categories, draft } = Route.useLoaderData();
 	const { duplicate, variantOf } = Route.useSearch();
 	const { store } = Route.useRouteContext();
 	return (
 		<>
 			<DetailHeading
 				title={variantOf ? "Add product variant" : draft ? "Duplicate product" : "Add product"}
-				description={
-					variantOf
-						? "Set the options, SKU, price, and image. Adjust this variant’s stock from Inventory after saving."
-						: draft
-							? "Enter a new SKU and review the draft before saving."
-							: "Set up a new catalog item."
-				}
 				back="/products"
 				backLabel="Products"
 			/>
 			<ProductForm
 				key={variantOf ?? duplicate ?? "new"}
+				memberships={memberships}
 				categories={categories}
 				draft={draft}
 				currency={store.currency}

@@ -12,10 +12,7 @@ const SettingsPage = () => {
 	const sessions = Route.useLoaderData();
 	return (
 		<>
-			<PageHeading
-				title="Settings"
-				description="Manage store reporting preferences and your staff account."
-			>
+			<PageHeading>
 				{can(staff.role, "manageTeam") && (
 					<Link to="/integrations" className={buttonVariants({ variant: "outline" })}>
 						Integration credentials

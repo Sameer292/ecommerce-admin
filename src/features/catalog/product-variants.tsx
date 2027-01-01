@@ -1,3 +1,4 @@
+import { VariantSheet } from "./variant-sheet";
 import { Link } from "@tanstack/react-router";
 import { FormSection } from "@/components/admin/form-section";
 import { buttonVariants } from "@/components/ui/button";
@@ -25,13 +26,9 @@ export const ProductVariants = ({
 						className="grid grid-cols-2 gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-center"
 					>
 						<div>
-							<Link
-								to="/products/$productId"
-								params={{ productId: row.id }}
-								className="font-medium underline underline-offset-2"
-							>
+							<VariantSheet variants={[row]} currency={currency}>
 								{row.variantOptions.map(({ name, value }) => `${name} ${value}`).join(" · ")}
-							</Link>
+							</VariantSheet>
 							<p className="text-muted-foreground">{row.sku}</p>
 						</div>
 						<ProductStatus status={row.status} />

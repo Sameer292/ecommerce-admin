@@ -18,12 +18,7 @@ const CategoryPage = () => {
 
 	return (
 		<>
-			<DetailHeading
-				title={category.name}
-				description="Category details"
-				back="/categories"
-				backLabel="Categories"
-			>
+			<DetailHeading title={category.name} back="/categories" backLabel="Categories">
 				{editable && (
 					<DeleteRecord
 						id={category.id}

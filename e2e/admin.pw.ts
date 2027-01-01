@@ -85,3 +85,41 @@ test("category icons can be found and chosen by accessible name", async ({ page 
 	await page.getByRole("button", { name: "Gift", exact: true }).click();
 	await expect(page.getByRole("button", { name: "Icon, Gift" })).toBeVisible();
 });
+
+test("admin sections have a single compact heading and accessible navigation", async ({ page }) => {
+	test.setTimeout(60_000);
+	test.skip(
+		!process.env.E2E_OWNER_EMAIL || !process.env.E2E_OWNER_PASSWORD,
+		"Requires a local owner fixture.",
+	);
+	await signIn(page, "/dashboard", "OWNER");
+	for (const [path, title] of [
+		["dashboard", "Dashboard"],
+		["orders", "Orders"],
+		["customers", "Customers"],
+		["products", "Products"],
+		["collections", "Collections"],
+		["categories", "Categories"],
+		["inventory", "Inventory"],
+		["settings", "Settings"],
+		["team", "Team"],
+		["audit", "Audit history"],
+	]) {
+		await page.goto(`/${path}`, { waitUntil: "domcontentloaded" });
+		const heading = page.getByRole("heading", { level: 1 });
+		await expect(heading).toHaveCount(1);
+		await expect(heading).toHaveText(title);
+		await expect(heading).toHaveCSS("font-weight", "700");
+		await expect(heading).toHaveCSS("font-size", "20px");
+		await expect(page.locator("main > header p")).toHaveCount(0);
+	}
+	await page.setViewportSize({ width: 360, height: 680 });
+	await page.getByRole("button", { name: "Open navigation" }).click();
+	await page
+		.getByRole("navigation", { name: "Main navigation" })
+		.getByRole("link", { name: "Categories" })
+		.click();
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Categories");
+	await expect(page.getByRole("link", { name: "Add category" })).toHaveCount(1);
+	await expect(page.getByRole("button", { name: "Toggle color theme" })).toBeVisible();
+});

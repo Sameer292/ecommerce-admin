@@ -1,3 +1,4 @@
+import { VariantSheet } from "./variant-sheet";
 import type { ReactNode } from "react";
 import { RecordLink } from "@/components/admin/record-link";
 import { DataTable } from "@/components/admin/data-table";
@@ -7,7 +8,15 @@ import { defaultAddedSort } from "@/lib/sort";
 import type { ProductListRow } from "./catalog.types";
 import { ProductPhoto, ProductStatus } from "./product-labels";
 
-const ProductName = ({ product }: { product: ProductListRow }) => (
+const ProductName = ({
+	product,
+	currency,
+	query,
+}: {
+	product: ProductListRow;
+	currency: string;
+	query: string;
+}) => (
 	<div className="flex items-center gap-3">
 		<ProductPhoto imageUrl={product.imageUrl} />
 		<div className="flex min-w-0 flex-col">
@@ -20,16 +29,44 @@ const ProductName = ({ product }: { product: ProductListRow }) => (
 				{product.name}
 			</RecordLink>
 			<span className="text-xs whitespace-nowrap text-muted-foreground">{product.sku}</span>
+			{!!product.variants?.length && (
+				<VariantSheet
+					variants={product.variants}
+					preferredSku={query}
+					currency={currency}
+					parentName={product.name}
+				>
+					{product.variants.length} {product.variants.length === 1 ? "variant" : "variants"}
+				</VariantSheet>
+			)}
 		</div>
 	</div>
 );
 
-const productColumns = (currency: string, zone: string): Column<ProductListRow>[] => [
+type Selection = { selected: string[]; toggle: (id: string) => void };
+const productColumns = (
+	currency: string,
+	zone: string,
+	query: string,
+	selection?: Selection,
+): Column<ProductListRow>[] => [
 	{
 		label: "Product",
 		className: "min-w-35",
 		sort: "name.asc",
-		cell: (product) => <ProductName product={product} />,
+		cell: (product) => (
+			<div className="flex items-center gap-3">
+				{selection && (
+					<input
+						type="checkbox"
+						aria-label={`Select ${product.name}`}
+						checked={selection.selected.includes(product.id)}
+						onChange={() => selection.toggle(product.id)}
+					/>
+				)}
+				<ProductName query={query} currency={currency} product={product} />
+			</div>
+		),
 	},
 	{
 		label: "Category",
@@ -45,7 +82,10 @@ const productColumns = (currency: string, zone: string): Column<ProductListRow>[
 		label: "Price",
 		sort: "price.asc",
 		className: "text-left tabular-nums",
-		cell: (product) => formatMoney(product.priceMinor, currency),
+		cell: (product) =>
+			product.maxPriceMinor !== undefined && product.maxPriceMinor !== product.priceMinor
+				? `${formatMoney(product.priceMinor, currency)} – ${formatMoney(product.maxPriceMinor, currency)}`
+				: formatMoney(product.priceMinor, currency),
 	},
 	{
 		label: "Available",
@@ -62,6 +102,8 @@ const productColumns = (currency: string, zone: string): Column<ProductListRow>[
 ];
 
 export const ProductTable = ({
+	query = "",
+	selection,
 	rows,
 	currency,
 	zone,
@@ -69,6 +111,8 @@ export const ProductTable = ({
 	emptyAction,
 	sorting,
 }: {
+	selection?: Selection;
+	query?: string;
 	rows: ProductListRow[];
 	currency: string;
 	zone: string;
@@ -78,7 +122,7 @@ export const ProductTable = ({
 }) => (
 	<DataTable<ProductListRow>
 		sorting={sorting}
-		columns={productColumns(currency, zone)}
+		columns={productColumns(currency, zone, query, selection)}
 		rows={rows}
 		label="Products"
 		emptyAction={emptyAction}

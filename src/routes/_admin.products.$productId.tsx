@@ -65,14 +65,15 @@ const ProductActions = ({
 };
 
 const ProductPage = () => {
-	const { product, categories, hasHistory, managedImage, variants } = Route.useLoaderData();
+	const { product, memberships, categories, hasHistory, managedImage, variants } =
+		Route.useLoaderData();
 	const { staff, store } = Route.useRouteContext();
 	const editable = can(staff.role, "manageCommerce");
 	return (
 		<>
 			<DetailHeading
 				title={product.name}
-				description={`SKU ${product.sku}`}
+				metadata={`SKU ${product.sku}`}
 				back="/products"
 				backLabel="Products"
 			>
@@ -95,13 +96,15 @@ const ProductPage = () => {
 			)}
 			<ProductForm
 				key={product.id}
+				variants={variants}
 				product={product}
 				managedImage={managedImage}
+				memberships={memberships}
 				categories={categories}
 				currency={store.currency}
 				editable={editable}
 			/>
-			{!product.variantOf && (
+			{!editable && !product.variantOf && (
 				<ProductVariants
 					id={product.id}
 					rows={variants}

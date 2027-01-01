@@ -19,6 +19,11 @@ test("opens contact details and exports a customer record for managers", async (
 		.click();
 	await expect(page.getByRole("heading", { name: "Order summary" })).toBeVisible();
 	await expect(page.getByRole("button", { name: "Copy email" })).toBeVisible();
+	await expect(page.getByText("Merge duplicate profiles", { exact: true })).toBeHidden();
+	await page.getByText("Advanced actions", { exact: true }).click();
+	await page.getByText("Merge duplicate profiles", { exact: true }).click();
+	await expect(page.getByText(/cannot undo this merge/)).toBeVisible();
+	await expect(page.getByLabel("Email of profile to keep")).toBeVisible();
 	const url = await page.getByRole("link", { name: "Export customer data" }).getAttribute("href");
 	expect(url).toBeTruthy();
 	if (!url) throw new Error("Missing export URL");

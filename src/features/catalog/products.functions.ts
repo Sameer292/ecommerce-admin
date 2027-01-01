@@ -7,6 +7,7 @@ import { formDataSchema, idSchema } from "@/lib/validation";
 import { requireStaff, withStaffMutation } from "@/features/auth/session.server";
 import { mutate } from "@/server/mutation.server";
 import { logRequestFailure } from "@/server/request-diagnostics.server";
+import { collectionOptions } from "./collections.server";
 import { categoryOptions } from "./categories.server";
 import {
 	newProductSearchSchema,
@@ -19,7 +20,7 @@ import {
 	deleteProduct,
 	findProduct,
 	listProductVariants,
-	listProducts,
+	listCatalog,
 	productHasHistory,
 	saveProduct,
 } from "./products.server";
@@ -28,8 +29,12 @@ export const readProducts = createServerFn()
 	.validator(productSearchSchema)
 	.handler(async ({ data }) => {
 		await requireStaff();
-		const [page, categories] = await Promise.all([listProducts(data), categoryOptions()]);
-		return { ...page, categories };
+		const [page, categories, groups] = await Promise.all([
+			listCatalog(data),
+			categoryOptions(),
+			collectionOptions(),
+		]);
+		return { ...page, categories, collections: groups.options };
 	});
 
 export const readNewProduct = createServerFn()
@@ -56,7 +61,7 @@ export const readNewProduct = createServerFn()
 					variantOf: data.variantOf,
 				}
 			: undefined;
-		return { categories, draft };
+		return { categories, draft, memberships: await collectionOptions() };
 	});
 
 export const readProduct = createServerFn()
@@ -74,6 +79,7 @@ export const readProduct = createServerFn()
 			product,
 			categories,
 			hasHistory,
+			memberships: await collectionOptions(product.id),
 			variants,
 			managedImage: productImageUrl(product.imageKey),
 		};
@@ -109,9 +115,9 @@ export const writeProduct = createServerFn({ method: "POST" })
 	.handler(({ data }) =>
 		withStaffMutation("manageCommerce", (staff) =>
 			mutate(productFormSchema, data, (values) => saveProductImage(values, data, staff.id), {
-				23505: "This SKU, slug, or set of variant options is already in use.",
+				23505: "This SKU, product or collection slug, or set of variant options is already in use.",
 				23514: "A published product’s SKU is fixed. Refresh before making changes.",
-				23503: "This category no longer exists.",
+				23503: "A selected category or collection no longer exists.",
 			}),
 		),
 	);
@@ -125,3 +131,36 @@ export const removeProduct = createServerFn({ method: "POST" })
 			}),
 		),
 	);
+
+export const readVariantDetails = createServerFn()
+	.validator(idSchema)
+	.handler(async ({ data }) => {
+		await requireStaff();
+		const variant = await findProduct(data.id);
+		if (!variant?.variantOf) return null;
+		const {
+			name,
+			sku,
+			status,
+			priceMinor,
+			variantOptions,
+			stock,
+			reservedStock,
+			incomingStock,
+			damagedStock,
+			description,
+		} = variant;
+		return {
+			name,
+			sku,
+			status,
+			priceMinor,
+			variantOptions,
+			stock,
+			reservedStock,
+			incomingStock,
+			damagedStock,
+			description,
+			imageUrl: productImageUrl(variant.imageKey, variant.imageUrl),
+		};
+	});

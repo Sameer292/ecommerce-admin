@@ -14,6 +14,8 @@ type AuditRow = Awaited<ReturnType<typeof readAudit>>["rows"][number];
 const subjects: Record<string, string> = {
 	products: "Product",
 	categories: "Category",
+	collections: "Collection",
+	collection_products: "Collection membership",
 	orders: "Order",
 	payment_events: "Payment event",
 	staff_user: "Staff account",
@@ -22,7 +24,7 @@ const actions: Record<string, string> = { insert: "Created", update: "Updated", 
 
 const auditColumns = (zone: string): Column<AuditRow>[] => [
 	{
-		label: "Date and time",
+		label: `Date and time (${zone})`,
 		cell: (row) => (
 			<time dateTime={row.createdAt.toISOString()}>{formatDateTime(row.createdAt, zone)}</time>
 		),
@@ -49,10 +51,7 @@ const AuditPage = () => {
 	const clear = () => onSearch({ q: "", page: 1, perPage: search.perPage });
 	return (
 		<>
-			<PageHeading
-				title="Audit history"
-				description={`Catalog, order, payment, and staff changes · ${store.timeZone}`}
-			/>
+			<PageHeading />
 			<ListControls
 				search={search}
 				placeholder="Search staff, record or field"

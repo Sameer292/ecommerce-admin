@@ -85,15 +85,25 @@ test("adds an independent SKU and option values to a product", async ({ page }) 
 	await page.locator('input[name="slug"]').fill(`alpine-travel-mug-variant-${suffix}`);
 	await page.getByRole("button", { name: "Create product" }).click();
 	await expect(page).toHaveURL(/\/products\/?$/);
-	await page.goto("/products?q=Alpine", { waitUntil: "domcontentloaded" });
-	await expect(page.getByRole("row").filter({ hasText: sku })).toContainText(
-		"Alpine Travel Mug variant",
-	);
+	await page.goto(`/products?q=${sku}`, { waitUntil: "domcontentloaded" });
+	const parent = page
+		.getByRole("row")
+		.filter({ has: page.getByRole("link", { name: "Alpine Travel Mug", exact: true }) });
+	await parent.getByRole("button", { name: /^\d+ variants?$/ }).click();
+	const drawer = page.getByRole("dialog", { name: "Variant details" });
+	await expect(drawer).toBeVisible();
+	await expect(drawer.getByText(`SKU ${sku}`, { exact: true })).toBeVisible();
+	await expect(drawer.getByRole("link", { name: "View inventory" })).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(drawer).toBeHidden();
+	await expect(page).toHaveURL(new RegExp(`products[?]q=${sku}`));
 	await page.getByRole("link", { name: "Alpine Travel Mug", exact: true }).click();
-	const variant = page.getByRole("listitem").filter({ hasText: sku });
-	await expect(
-		variant.getByRole("link", { name: `Size Large · Color Blue ${suffix}` }),
-	).toBeVisible();
+	const variant = page.getByRole("row").filter({ has: page.locator(`input[value="${sku}"]`) });
+	await page.locator('input[name="name"]').fill("Unsaved parent");
+	await variant.getByRole("button", { name: `Size: Large Color: Blue ${suffix}` }).click();
+	await expect(drawer.getByText(`SKU ${sku}`, { exact: true })).toBeVisible();
+	await drawer.getByRole("button", { name: "Close" }).click();
+	await expect(page.locator('input[name="name"]')).toHaveValue("Unsaved parent");
 });
 
 test("previews, imports, and exports a catalog CSV with duplicate feedback", async ({ page }) => {
@@ -119,4 +129,43 @@ test("previews, imports, and exports a catalog CSV with duplicate feedback", asy
 	await page.getByRole("button", { name: "Preview CSV" }).click();
 	await expect(page.getByText("This SKU exists. Use update mode to edit it.")).toBeVisible();
 	await expect(page.getByRole("button", { name: "Import products" })).toHaveCount(0);
+});
+
+test("creates a variant matrix and edits collection membership", async ({ page }) => {
+	await signIn(page, "/products/new");
+	const suffix = crypto.randomUUID().slice(0, 8);
+	const name = `Matrix shirt ${suffix}`;
+	const sku = `SHIRT-${suffix.toUpperCase()}`;
+	const group = `Summer ${suffix}`;
+	await page.locator('input[name="name"]').fill(name);
+	await page.locator('input[name="sku"]').fill(sku);
+	await page.locator('input[name="price"]').fill("15");
+	await page.locator('input[name="newCollection"]').fill(group);
+	for (const [option, values] of [
+		["Color", "Black, Blue"],
+		["Size", "S, M"],
+	]) {
+		await page.getByRole("button", { name: "Add option" }).click();
+		await page.getByLabel("Option name").last().fill(option);
+		await page.getByLabel("Values separated by commas").last().fill(values);
+	}
+	await page.getByRole("button", { name: "Generate variants" }).click();
+	await page.getByRole("button", { name: "Exclude" }).last().click();
+	await page.getByLabel("Stock to add per variant").fill("4");
+	await page.getByRole("button", { name: "Create product" }).click();
+	await expect(page.getByText(/Apply the bulk changes/)).toBeVisible();
+	await page.getByRole("button", { name: "Apply to all 3" }).click();
+	await page.getByRole("button", { name: "Create product" }).click();
+	await expect(page).toHaveURL(/\/products\/?$/);
+	await page.goto(`/products?q=${sku}-BLACK-S`);
+	await page.getByRole("link", { name, exact: true }).click();
+	await expect(page.getByRole("table", { name: "Product variants" }).getByRole("row")).toHaveCount(
+		4,
+	);
+	await page.getByRole("button", { name: `Remove ${group}` }).click();
+	await page.getByRole("button", { name: "Save product" }).click();
+	await expect(page).toHaveURL(/\/products\?q=/);
+	await page.getByRole("link", { name, exact: true }).click();
+	await page.getByLabel("Find collections").fill(group);
+	await expect(page.getByRole("button", { name: `+ ${group}` })).toBeVisible();
 });

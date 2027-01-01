@@ -1,5 +1,5 @@
 import type { output as ZOutput } from "zod";
-import type { categories, products } from "@/db/schema/catalog";
+import type { collections, categories, products } from "@/db/schema/catalog";
 import type { stockFilters } from "./catalog-options";
 import type {
 	categoryFormSchema,
@@ -15,6 +15,10 @@ export type ProductListRow = Pick<
 	Product,
 	"id" | "createdAt" | "name" | "sku" | "imageUrl" | "status" | "priceMinor" | "stock"
 > & {
+	maxPriceMinor?: number;
+	variants?: (Pick<Product, "id" | "sku" | "name" | "priceMinor" | "status"> & {
+		availableStock: number;
+	})[];
 	categoryName: string | null;
 	availableStock: number;
 };
@@ -24,3 +28,10 @@ export type ProductSearch = ZOutput<typeof productSearchSchema>;
 export type CategorySearch = ZOutput<typeof categorySearchSchema>;
 export type ProductValues = ZOutput<typeof productFormSchema>;
 export type CategoryValues = ZOutput<typeof categoryFormSchema>;
+
+export type Collection = typeof collections.$inferSelect;
+export type CollectionListRow = Pick<Collection, "id" | "name" | "slug" | "status"> & {
+	productCount: number;
+};
+export type CollectionSearch = CategorySearch;
+export type CollectionValues = ZOutput<typeof import("./catalog-validation").collectionFormSchema>;

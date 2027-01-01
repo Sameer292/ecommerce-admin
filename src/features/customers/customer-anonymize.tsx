@@ -9,17 +9,18 @@ export const CustomerAnonymize = ({ customer }: { customer: Customer }) => {
 	const router = useRouter();
 	const anonymize = useServerFn(anonymizeCustomer);
 	return (
-		<details className="max-w-2xl space-y-3 rounded-xl border p-4">
+		<details className="rounded-xl border p-4 open:[&>summary]:mb-3">
 			<summary className="cursor-pointer font-medium text-destructive">
 				Anonymize customer data
 			</summary>
-			<p className="text-sm text-muted-foreground">
+			<p className="mb-4 text-sm text-muted-foreground">
 				Permanently remove personal details from this profile, merged profiles, and its orders.
 				Financial records and order history are retained. Resolve open orders and returns first.
 			</p>
 			<AdminForm
 				onSave={(data) => anonymize({ data })}
 				onSuccess={() => router.invalidate()}
+				destructive
 				submitLabel="Anonymize customer"
 				successMessage="Customer data anonymized."
 			>

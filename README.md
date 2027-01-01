@@ -52,6 +52,7 @@ Issue scoped keys from Settings → Integration credentials as a superuser. Copy
 | Endpoint | Behavior |
 | --- | --- |
 | `GET /api/store/catalog` | Lists active products, prices, and categories. `stock` is physical on hand. `availableStock` is sellable inventory once the admin inventory authority is enabled. Accepts `page`, `q`, and a `category` UUID. |
+| `GET /api/store/catalog?collection=summer` | Filters by active collection slug in manual order. Catalog lists include active collection metadata in `collections`. Unknown or hidden collections return zero items. |
 | `GET /api/store/catalog?slug=example` | Looks up a published product by its current or former slug. Redirect storefront pages to `canonicalSlug` when `redirected` is true. |
 | `POST /api/store/inventory` | Atomically reserves, releases, or fulfills stock for one checkout or order and up to 25 SKUs. |
 | `GET /api/store/inventory/alerts` | Pages through unacknowledged replenishment alerts for a server-side notification monitor. |
@@ -85,6 +86,16 @@ Before setting `STORE_INVENTORY_AUTHORITY=admin`, reconcile on-hand counts, seed
 Published SKUs remain fixed. Changing a published slug saves the former slug as an alias. Use the canonical slug from the lookup endpoint for storefront redirects. Archive published products to take them off sale while retaining their identifiers.
 
 Upload a PNG, JPEG, or WebP product image up to 3 MB in the product form. The console creates the public `commerce-product-images` Supabase Storage bucket on the first upload. Staff can preview, replace, or unlink an image. Existing HTTPS image URLs still work. Unlinking leaves the file in Storage so other products that share it can still display it.
+
+### Collections and variants
+
+Apply migration 0037 with `bun run db:migrate` before deploying the updated admin. Existing products keep their SKUs, stock history and category. They start without collection memberships.
+
+Managers can create manual collections under Catalog → Collections, arrange parent products and set visibility. Only active collections and active products appear in the storefront catalog. Assign several collections on a product form or create one draft collection inline. The Products list supports adding selected products to a collection without removing previous assignments. Variants follow their parent’s membership.
+
+On a new or existing parent product, enter the SKU and price, then choose Add option. Enter comma-separated values for up to five options and generate up to 100 combinations per product. Exclude unwanted rows before saving. Regeneration skips existing combinations. Bulk pricing replaces the price on every displayed row. Stock changes add to current balances through the inventory ledger. The parent, variants, stock changes and collection edits save together. Archive previously sold variants to retain order history.
+
+The Products page groups SKUs under the parent. The price range and available total include the standalone parent and all its variants, including drafts and archived SKUs. Availability and price filters match individual SKUs. Inventory continues to list individual balances.
 
 Variants have their own SKU, price, image, and balances. Add them from the parent product and manage their quantities in Inventory. The published catalog includes active variants inside the parent's `variants` array. The parent SKU remains available for existing standalone purchases. Use the selected variant's SKU in reservations and order lines. Archiving a parent hides its variants and blocks new reservations while allowing existing reservations to be released or fulfilled.
 

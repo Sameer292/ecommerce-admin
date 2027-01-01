@@ -116,3 +116,30 @@ export const productSlugs = commerce.table(
 	},
 	(table) => [index().on(table.productId)],
 );
+
+export const collections = commerce.table("collections", {
+	id: uuid().defaultRandom().primaryKey(),
+	name: text().notNull(),
+	slug: text().notNull().unique(),
+	description: text().notNull().default(""),
+	imageUrl: text("image_url").notNull().default(""),
+	seoTitle: text("seo_title").notNull().default(""),
+	seoDescription: text("seo_description").notNull().default(""),
+	status: productStatus().notNull().default("draft"),
+	version: integer().notNull().default(0),
+});
+
+export const collectionProducts = commerce.table(
+	"collection_products",
+	{
+		id: uuid().defaultRandom().primaryKey(),
+		collectionId: uuid("collection_id")
+			.notNull()
+			.references(() => collections.id, { onDelete: "cascade" }),
+		productId: uuid("product_id")
+			.notNull()
+			.references(() => products.id, { onDelete: "cascade" }),
+		position: integer().notNull().default(0),
+	},
+	(table) => [unique().on(table.collectionId, table.productId), index().on(table.productId)],
+);

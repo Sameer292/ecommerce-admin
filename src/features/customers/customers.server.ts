@@ -12,9 +12,23 @@ import { ActionError } from "@/server/mutation.server";
 import type { CustomerSearch, CustomerValues } from "./customer.types";
 import type { mergeCustomerSchema } from "./customer-validation";
 
+const refundsByOrder = db
+	.select({
+		orderId: paymentEvents.orderId,
+		amount: sql`sum(${paymentEvents.amountMinor})`.as("refund_total"),
+	})
+	.from(paymentEvents)
+	.where(eq(paymentEvents.status, "refunded"))
+	.groupBy(paymentEvents.orderId)
+	.as("refunds_by_order");
+
 const paidOrdersTotal = db
-	.select({ customerId: orders.customerId, total: sql`sum(${orders.totalMinor})`.as("total") })
+	.select({
+		customerId: orders.customerId,
+		total: sql`sum(${orders.totalMinor} - coalesce(${refundsByOrder.amount},0))`.as("total"),
+	})
 	.from(orders)
+	.leftJoin(refundsByOrder, eq(refundsByOrder.orderId, orders.id))
 	.where(eq(orders.paymentStatus, "paid"))
 	.groupBy(orders.customerId)
 	.as("paid_orders_total");

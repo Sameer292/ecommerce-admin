@@ -1,5 +1,6 @@
 import {
 	BoxesIcon,
+	Layers01Icon,
 	DashboardSquare01Icon,
 	Folder01Icon,
 	File01Icon,
@@ -34,6 +35,7 @@ const groups: { name: string; items: NavigationItem[] }[] = [
 		name: "Catalog",
 		items: [
 			{ to: "/products", label: "Products", icon: Package01Icon },
+			{ to: "/collections", label: "Collections", icon: Layers01Icon },
 			{ to: "/categories", label: "Categories", icon: Folder01Icon },
 			{ to: "/inventory", label: "Inventory", icon: BoxesIcon },
 		],
@@ -83,7 +85,7 @@ const NavigationLink = ({
 );
 
 export const Navigation = ({ role, onNavigate }: { role: Role; onNavigate?: () => void }) => (
-	<nav aria-label="Main navigation" className="flex flex-1 flex-col gap-6 px-3 py-5">
+	<nav aria-label="Main navigation" className="flex flex-1 flex-col gap-4 px-3 py-4">
 		{groups.map((group) => (
 			<div key={group.name} className="flex flex-col gap-1">
 				<p className="px-3 pb-1 text-xs font-medium text-muted-foreground">{group.name}</p>

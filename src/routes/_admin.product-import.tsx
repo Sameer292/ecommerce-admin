@@ -22,12 +22,7 @@ const ProductImport = () => {
 	const [review, setReview] = useState<{ preview: CsvPreview; submitted: FormData }>();
 	return (
 		<>
-			<DetailHeading
-				title="Catalog CSV"
-				description="Preview and validate product changes before importing."
-				back="/products"
-				backLabel="Products"
-			>
+			<DetailHeading title="Catalog CSV" back="/products" backLabel="Products">
 				<a href="/api/catalog/csv" className={buttonVariants({ variant: "outline" })}>
 					Export catalog
 				</a>

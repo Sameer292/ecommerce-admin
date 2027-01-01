@@ -29,7 +29,7 @@ const RootDocument = ({ children }: { children: ReactNode }) => (
 
 const NotFound = () => (
 	<main className="mx-auto flex max-w-lg flex-col gap-4 px-6 py-16">
-		<h1 className="font-heading text-3xl font-semibold">Page not found</h1>
+		<h1 className="font-heading text-xl font-bold">Page not found</h1>
 		<Link to="/dashboard" className="text-primary underline underline-offset-4">
 			Back to dashboard
 		</Link>
@@ -38,7 +38,7 @@ const NotFound = () => (
 
 const RouteError = ({ reset }: ErrorComponentProps) => (
 	<main className="mx-auto flex max-w-lg flex-col items-start gap-4 px-6 py-16">
-		<h1 className="font-heading text-3xl font-semibold">Page unavailable</h1>
+		<h1 className="font-heading text-xl font-bold">Page unavailable</h1>
 		<p className="text-muted-foreground">The workspace couldn’t load this page.</p>
 		<Button variant="outline" onClick={reset}>
 			Try again

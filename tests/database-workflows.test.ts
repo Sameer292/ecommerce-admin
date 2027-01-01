@@ -305,6 +305,13 @@ test("stock and order writes serialize retries and roll back failed changes", {
 		assert.equal((await updatePayment(refund)).paymentStatus, "paid");
 		assert.equal((await updatePayment(refund)).paymentStatus, "paid");
 		assert.equal(await refundedAmount(split.id), 1500);
+		const { listCustomers, customerOrderSummary } = await import(
+			"../src/features/customers/customers.server"
+		);
+		const [buyer] = (await listCustomers({ page: 1, q: input.customer.email })).rows;
+		assert.equal(buyer.totalPurchasesMinor, 1500);
+		assert.equal(buyer.totalPurchasesMinor, (await customerOrderSummary(buyer.id)).spend);
+
 		assert.equal((await listOrderReturns(split.id)).returns[0].record.status, "refunded");
 		await assert.rejects(
 			updatePayment({ ...refund, returnId: undefined, amountMinor: 1501, externalId: "RETURN-2" }),
@@ -585,13 +592,13 @@ test("stock and order writes serialize retries and roll back failed changes", {
 		assert.ok(!(await readReplenishmentAlerts(1)).rows.some(({ id }) => id === reopened.id));
 
 		await connection`insert into commerce_admin.customers (name, email, phone) values ('Phone search', 'phone-search@example.test', '+977 (984) 123-4567')`;
-		const { listCustomers } = await import("../src/features/customers/customers.server");
+
 		assert.equal((await listCustomers({ page: 1, q: "9841234567" })).total, 1);
 		assert.equal(
 			(await listCustomers({ page: 1, q: "(984) 123-4567" })).rows[0].name,
 			"Phone search",
 		);
-		const { customerOrderSummary } = await import("../src/features/customers/customers.server");
+
 		const [reportCustomer] =
 			await connection`select customer_id from commerce_admin.orders where number = 'WEB-REPORT'`;
 		const summary = await customerOrderSummary(reportCustomer.customer_id);
@@ -878,6 +885,140 @@ test("stock and order writes serialize retries and roll back failed changes", {
 		const exportedCsv = await new Response(await exportCatalogCsv()).text();
 		assert.equal(exportedCsv.split("\r\n")[0], header);
 		assert.match(exportedCsv, /"CSV-TEST","'=Escaped sample"/);
+		const { saveCollection, collectionOptions, findCollection } = await import(
+			"../src/features/catalog/collections.server"
+		);
+		const group = {
+			id: undefined,
+			name: "Featured",
+			slug: "featured",
+			description: "",
+			status: "active" as const,
+			seoTitle: "",
+			seoDescription: "",
+			imageUrl: "",
+		};
+		await saveCollection(group, "stock-operator");
+		const [featuredOption] = (await collectionOptions()).options;
+		const parent = {
+			...variant,
+			sku: "GROUP-ITEM",
+			slug: "group-item",
+			variantOf: undefined,
+			variantOptions: undefined,
+		};
+		const parentId = await saveProduct(
+			{ ...parent, collectionIds: [featuredOption.id], newCollection: "Seasonal" },
+			"stock-operator",
+		);
+		assert.equal((await collectionOptions(parentId)).selected.length, 2);
+		const featured = await findCollection(featuredOption.id);
+		assert.deepEqual(featured.selected, [parentId]);
+		await saveProduct({ ...parent, id: parentId, version: 0, collectionIds: [] }, "stock-operator");
+		assert.equal((await collectionOptions(parentId)).selected.length, 0);
+		await assert.rejects(
+			saveCollection({
+				...group,
+				id: featuredOption.id,
+				version: featured.version,
+				productIds: [parentId],
+			}),
+			/changed/,
+		);
+		await saveCollection(
+			{
+				...group,
+				id: featuredOption.id,
+				version: featured.version + 1,
+				productIds: [parentId, published.id],
+			},
+			"stock-operator",
+		);
+		assert.deepEqual((await findCollection(featuredOption.id)).selected, [parentId, published.id]);
+		const catalogGroup = async (slug: string) =>
+			(
+				await handleStoreCatalog({
+					request: new Request(`http://localhost/api/store/catalog?collection=${slug}`, {
+						headers: { authorization: `Bearer ${replacement}` },
+					}),
+				})
+			).json();
+		const resultGroup = await catalogGroup("featured");
+		assert.deepEqual(
+			resultGroup.collections.map((row: { slug: string }) => row.slug),
+			["featured"],
+		);
+		assert.deepEqual(
+			resultGroup.items.map((row: { id: string }) => row.id),
+			[parentId],
+		);
+		assert.equal((await catalogGroup("seasonal")).total, 0);
+		const { productFormSchema } = await import("../src/features/catalog/catalog-validation");
+		const makeBatch = (sku: string) =>
+			productFormSchema.parse({
+				...parent,
+				id: "",
+				sku: "TEE",
+				slug: "tee",
+				categoryId: "",
+				variantBatch: JSON.stringify(
+					["S", "L"].map((size, index) => ({
+						options: `Size: ${size}`,
+						sku: index ? sku : "TEE-S",
+						status: "active",
+						price: "12",
+						imageUrl: "",
+						delta: 3,
+					})),
+				),
+			});
+		await assert.rejects(saveProduct(makeBatch("TEE-S"), "stock-operator"));
+		const tee = makeBatch("TEE-L");
+		const teeId = await saveProduct(tee, "stock-operator");
+		const sizes = await listProductVariants(teeId);
+		assert.equal(sizes.length, 2);
+		assert.equal(sizes[0].availableStock, 3);
+		const size = sizes[0];
+		await saveProduct(
+			{
+				...tee,
+				id: teeId,
+				version: 0,
+				variantBatch: [
+					{
+						id: size.id,
+						version: size.version,
+						price: "14",
+						status: "draft",
+						sku: size.sku,
+						delta: -1,
+					},
+				],
+			},
+			"stock-operator",
+		);
+		const changedSize = (await listProductVariants(teeId))[0];
+		assert.equal(changedSize.priceMinor, 1400);
+		assert.equal(changedSize.availableStock, 2);
+		assert.equal(changedSize.status, "draft");
+		const { listCatalog } = await import("../src/features/catalog/products.server");
+		const grouped = await listCatalog({ page: 1, q: "TEE-L", sort: "stock.desc" });
+		assert.equal(grouped.total, 1);
+		assert.equal(grouped.rows[0].id, teeId);
+		assert.equal(grouped.rows[0].availableStock, 5);
+		assert.equal(grouped.rows[0].variants.length, 2);
+		assert.equal((await listCatalog({ page: 1, q: "", collection: featuredOption.id })).total, 2);
+		const { addCollectionProducts } = await import("../src/features/catalog/collections.server");
+		await addCollectionProducts(featuredOption.id, [parentId, teeId], "stock-operator");
+		assert.deepEqual((await findCollection(featuredOption.id)).selected, [
+			parentId,
+			published.id,
+			teeId,
+		]);
+		await assert.rejects(
+			addCollectionProducts(featuredOption.id, [size.id], "stock-operator"),
+			/parent products/,
+		);
 	} finally {
 		await connection.end({ timeout: 1 });
 		if (originalUrl === undefined) delete process.env.DATABASE_URL;
