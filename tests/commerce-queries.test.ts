@@ -151,12 +151,13 @@ test("commerce queries preserve results and profile large catalogs, orders and c
 				}
 			} else {
 				const aggregates = plan.filter((node) => node["Node Type"] === "Aggregate");
-				assert.equal(aggregates.length, 1);
-				assert.equal(aggregates[0]["Actual Loops"], 1);
+				// Aggregate refunds once per order before grouping paid balances by customer.
+				assert.equal(aggregates.length, 2);
+				for (const aggregate of aggregates) assert.equal(aggregate["Actual Loops"], 1);
 				assert.ok(!plan.some((node) => node["Subplan Name"]?.startsWith("SubPlan")));
 			}
 			console.log(
-				`Verified ${query.text.includes("union") ? "indexed order search" : "single spending aggregate"}: ${row["QUERY PLAN"][0]["Execution Time"]} ms`,
+				`Verified ${query.text.includes("union") ? "indexed order search" : "refund and spending aggregates"}: ${row["QUERY PLAN"][0]["Execution Time"]} ms`,
 			);
 		}
 		assert.equal(

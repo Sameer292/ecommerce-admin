@@ -305,6 +305,13 @@ test("stock and order writes serialize retries and roll back failed changes", {
 		assert.equal((await updatePayment(refund)).paymentStatus, "paid");
 		assert.equal((await updatePayment(refund)).paymentStatus, "paid");
 		assert.equal(await refundedAmount(split.id), 1500);
+		const { listCustomers, customerOrderSummary } = await import(
+			"../src/features/customers/customers.server"
+		);
+		const [buyer] = (await listCustomers({ page: 1, q: input.customer.email })).rows;
+		assert.equal(buyer.totalPurchasesMinor, 1500);
+		assert.equal(buyer.totalPurchasesMinor, (await customerOrderSummary(buyer.id)).spend);
+
 		assert.equal((await listOrderReturns(split.id)).returns[0].record.status, "refunded");
 		await assert.rejects(
 			updatePayment({ ...refund, returnId: undefined, amountMinor: 1501, externalId: "RETURN-2" }),
@@ -585,13 +592,13 @@ test("stock and order writes serialize retries and roll back failed changes", {
 		assert.ok(!(await readReplenishmentAlerts(1)).rows.some(({ id }) => id === reopened.id));
 
 		await connection`insert into commerce_admin.customers (name, email, phone) values ('Phone search', 'phone-search@example.test', '+977 (984) 123-4567')`;
-		const { listCustomers } = await import("../src/features/customers/customers.server");
+
 		assert.equal((await listCustomers({ page: 1, q: "9841234567" })).total, 1);
 		assert.equal(
 			(await listCustomers({ page: 1, q: "(984) 123-4567" })).rows[0].name,
 			"Phone search",
 		);
-		const { customerOrderSummary } = await import("../src/features/customers/customers.server");
+
 		const [reportCustomer] =
 			await connection`select customer_id from commerce_admin.orders where number = 'WEB-REPORT'`;
 		const summary = await customerOrderSummary(reportCustomer.customer_id);
