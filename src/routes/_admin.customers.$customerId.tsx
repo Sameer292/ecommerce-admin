@@ -1,6 +1,7 @@
 import { redirectInvalidPages } from "@/lib/pagination-redirect";
 import { useListReturn } from "@/components/admin/record-link";
 import { listReturnSearchSchema } from "@/lib/list-return";
+import { formatDate } from "@/lib/format";
 import { idSchema } from "@/lib/validation";
 import { createFileRoute, Link, notFound, stripSearchParams } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -71,6 +72,7 @@ const CustomerPage = () => {
 				<Link
 					to="/customers/$customerId"
 					params={{ customerId: customer.mergedInto }}
+					search={{ returnTo: returnHref }}
 					className="w-fit font-medium underline"
 				>
 					Open the customer profile that was kept
@@ -97,28 +99,61 @@ const CustomerPage = () => {
 						Export customer data
 					</a>
 				)}
-				{canEdit && (
-					<DeleteRecord
-						id={customer.id}
-						record="customer"
-						name={customer.name}
-						blockedReason={
-							orders.total > 0 ? "This customer has order history and must be retained." : undefined
-						}
-						onDelete={(data) => remove({ data })}
-						onSuccess={() => navigate({ href: returnHref })}
-					/>
-				)}
 			</DetailHeading>
-			<FormSection title="Contact">
-				<CustomerContact kind="email" value={customer.email} copy />
-				{customer.phone && <CustomerContact kind="phone" value={customer.phone} copy />}
-			</FormSection>
-			<CustomerForm key={customer.id} customer={customer} editable={canEdit} />
-			<CustomerSummary summary={summary} currency={store.currency} zone={store.timeZone} />
+			<div className="grid min-w-0 items-start gap-4 @4xl/main:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+				<FormSection title="Customer profile">
+					<div className="flex flex-col gap-2 text-sm">
+						<span className="text-muted-foreground">
+							Customer since {formatDate(customer.createdAt, store.timeZone)}
+						</span>
+						<CustomerContact kind="email" value={customer.email} copy />
+						{customer.phone && <CustomerContact kind="phone" value={customer.phone} copy />}
+					</div>
+					{customer.notes && (
+						<div className="flex flex-col gap-1 text-sm">
+							<h3 className="font-medium">Internal notes</h3>
+							<p className="max-h-32 overflow-auto whitespace-pre-wrap wrap-anywhere">
+								{customer.notes}
+							</p>
+						</div>
+					)}
+				</FormSection>
+				<CustomerSummary summary={summary} currency={store.currency} zone={store.timeZone} />
+			</div>
+			{canEdit && (
+				<details key={customer.id} className="rounded-xl border p-4">
+					<summary className="cursor-pointer text-sm font-medium">Edit customer details</summary>
+					<div className="mt-4">
+						<CustomerForm customer={customer} />
+					</div>
+				</details>
+			)}
 			<CustomerOrders />
-			{canEdit && <CustomerMerge customer={customer} />}
-			{canEdit && <CustomerAnonymize customer={customer} />}
+			{canEdit && (
+				<details key={`advanced-${customer.id}`} className="rounded-xl border p-4">
+					<summary className="cursor-pointer text-sm font-medium">Advanced actions</summary>
+					<div className="mt-4 grid items-start gap-3 @4xl/main:grid-cols-2">
+						<CustomerMerge customer={customer} />
+						<CustomerAnonymize customer={customer} />
+					</div>
+					<div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+						<p className="text-sm text-muted-foreground">
+							{orders.total
+								? "Customers with order history cannot be deleted."
+								: "Permanently delete this customer profile."}
+						</p>
+						{!orders.total && (
+							<DeleteRecord
+								id={customer.id}
+								record="customer"
+								name={customer.name}
+								onDelete={(data) => remove({ data })}
+								onSuccess={() => navigate({ href: returnHref })}
+							/>
+						)}
+					</div>
+				</details>
+			)}
 		</>
 	);
 };

@@ -5,12 +5,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { AdminForm } from "@/components/admin/admin-form";
 import { NotesField, TextField } from "@/components/admin/form-fields";
-import { FormSection } from "@/components/admin/form-section";
+
 import type { Customer } from "./customer.types";
 import { writeCustomer } from "./customers.functions";
 
 const CustomerFields = ({ customer }: { customer: Customer }) => (
-	<FormSection title="Customer details">
+	<>
 		<FieldGroup className="grid gap-4 @4xl/main:grid-cols-3">
 			<TextField name="name" label="Name" defaultValue={customer.name} maxLength={120} required />
 			<TextField
@@ -35,17 +35,17 @@ const CustomerFields = ({ customer }: { customer: Customer }) => (
 			defaultValue={customer.notes}
 			maxLength={2000}
 		/>
-	</FormSection>
+	</>
 );
 
-export const CustomerForm = ({ customer, editable }: { customer: Customer; editable: boolean }) => {
+export const CustomerForm = ({ customer }: { customer: Customer }) => {
 	const [version] = useState(customer.version);
 	const save = useServerFn(writeCustomer);
 	const navigate = useNavigate();
 	const returnHref = useListReturn("/customers");
 	return (
 		<AdminForm
-			onSave={editable ? (data) => save({ data }) : undefined}
+			onSave={(data) => save({ data })}
 			onSuccess={() => navigate({ href: returnHref })}
 			cancelHref={returnHref}
 			requireChanges
