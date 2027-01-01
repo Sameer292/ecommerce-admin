@@ -21,7 +21,12 @@ const CollectionList = () => {
 	const update = (next: typeof search) => navigate({ search: next });
 	const clear = () => update({ q: "", page: 1, sort, perPage: search.perPage });
 	return (
-		<div className="flex flex-col gap-4">
+		<>
+			<PageHeading>
+				{can(staff.role, "manageCommerce") && (
+					<NewRecord to="/collections/new" label="Add collection" />
+				)}
+			</PageHeading>
 			<ListControls
 				search={search}
 				placeholder="Search collections"
@@ -42,23 +47,6 @@ const CollectionList = () => {
 				}
 			/>
 			<ListPagination total={total} search={search} onSearch={update} />
-		</div>
-	);
-};
-
-const CollectionsPage = () => {
-	const { staff } = Route.useRouteContext();
-	return (
-		<>
-			<PageHeading
-				title="Collections"
-				description="Organize products into groups your storefront can use."
-			>
-				{can(staff.role, "manageCommerce") && (
-					<NewRecord to="/collections/new" label="Add collection" />
-				)}
-			</PageHeading>
-			<CollectionList />
 		</>
 	);
 };
@@ -75,5 +63,5 @@ export const Route = createFileRoute("/_admin/collections/")({
 		redirectInvalidPages(location.pathname, { ...location.search, ...deps }, data.total);
 		return data;
 	},
-	component: CollectionsPage,
+	component: CollectionList,
 });

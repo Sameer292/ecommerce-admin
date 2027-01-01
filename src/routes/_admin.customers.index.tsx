@@ -13,10 +13,7 @@ const CustomersPage = () => {
 	const navigate = Route.useNavigate();
 	return (
 		<>
-			<PageHeading
-				title="Customers"
-				description="Find customer records and review their order history."
-			/>
+			<PageHeading />
 			<CustomerList
 				{...data}
 				zone={store.timeZone}

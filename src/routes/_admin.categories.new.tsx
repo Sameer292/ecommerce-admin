@@ -6,12 +6,7 @@ import { CategoryForm } from "@/features/catalog/category-form";
 
 const NewCategoryPage = () => (
 	<>
-		<DetailHeading
-			title="Add category"
-			description="Create a group for related products."
-			back="/categories"
-			backLabel="Categories"
-		/>
+		<DetailHeading title="Add category" back="/categories" backLabel="Categories" />
 		<CategoryForm editable />
 	</>
 );

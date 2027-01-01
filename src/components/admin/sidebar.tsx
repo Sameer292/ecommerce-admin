@@ -1,21 +1,9 @@
-import { Link } from "@tanstack/react-router";
 import type { readWorkspace } from "@/features/auth/session.functions";
 import { roleLabels } from "@/features/auth/permissions";
 import { Navigation } from "./navigation";
 import { SignOut } from "./sign-out";
-import { StoreMark } from "./store-mark";
 
 type Workspace = NonNullable<Awaited<ReturnType<typeof readWorkspace>>>;
-
-const StoreIdentity = ({ name, onNavigate }: { name: string; onNavigate?: () => void }) => (
-	<Link to="/dashboard" onClick={onNavigate} className="flex min-w-0 items-center gap-3 px-5 py-5">
-		<StoreMark />
-		<span className="flex min-w-0 flex-col">
-			<span className="truncate font-heading font-semibold tracking-tight">{name}</span>
-			<span className="text-xs text-muted-foreground">Store admin</span>
-		</span>
-	</Link>
-);
 
 const StaffProfile = ({ staff }: Pick<Workspace, "staff">) => (
 	<div className="flex items-center gap-3 border-t border-sidebar-border p-4">
@@ -33,9 +21,11 @@ const StaffProfile = ({ staff }: Pick<Workspace, "staff">) => (
 	</div>
 );
 
-export const Sidebar = ({ staff, store, onNavigate }: Workspace & { onNavigate?: () => void }) => (
+export const Sidebar = ({
+	staff,
+	onNavigate,
+}: Pick<Workspace, "staff"> & { onNavigate?: () => void }) => (
 	<>
-		<StoreIdentity name={store.name} onNavigate={onNavigate} />
 		<Navigation role={staff.role} onNavigate={onNavigate} />
 		<StaffProfile staff={staff} />
 	</>

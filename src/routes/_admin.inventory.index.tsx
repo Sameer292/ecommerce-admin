@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/admin/page-heading";
 import { redirectInvalidPages } from "@/lib/pagination-redirect";
 import { pageSearchDefaults } from "@/lib/pagination";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
@@ -11,7 +12,7 @@ const InventoryPage = () => {
 	const navigate = Route.useNavigate();
 	return (
 		<>
-			<h1 className="sr-only">Inventory</h1>
+			<PageHeading />
 			<InventoryList {...data} search={search} onSearch={(search) => navigate({ search })} />
 		</>
 	);

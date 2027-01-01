@@ -122,16 +122,11 @@ const PrintPage = () => {
 	const { store } = Route.useRouteContext();
 	return (
 		<>
-			<div className="print:hidden">
-				<PageHeading
-					title={kind === "invoice" ? "Print invoices" : "Print packing slips"}
-					description="Each order starts on its own printed page."
-				>
-					<Button onClick={() => window.print()} disabled={documents.length === 0}>
-						Print
-					</Button>
-				</PageHeading>
-			</div>
+			<PageHeading title={kind === "invoice" ? "Print invoices" : "Print packing slips"}>
+				<Button onClick={() => window.print()} disabled={documents.length === 0}>
+					Print
+				</Button>
+			</PageHeading>
 			{documents.length < ids.length && (
 				<p className="print:hidden">Some selected orders are unavailable.</p>
 			)}

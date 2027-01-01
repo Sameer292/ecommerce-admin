@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/admin/page-heading";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { MetricCards, SummaryCards } from "@/features/overview/metric-cards";
@@ -21,7 +22,7 @@ const OverviewPage = () => {
 	const [metric, selectMetric] = useState<TrendMetric>("orders");
 	return (
 		<>
-			<h1 className="sr-only">Dashboard</h1>
+			<PageHeading />
 			<MetricCards
 				metrics={metrics}
 				currency={store.currency}

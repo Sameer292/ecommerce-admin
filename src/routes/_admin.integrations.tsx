@@ -26,12 +26,7 @@ const IntegrationCredentials = () => {
 	const [token, setToken] = useState("");
 	return (
 		<>
-			<DetailHeading
-				title="Integration credentials"
-				description="Issue scoped keys and replace them before revoking existing credentials."
-				back="/settings"
-				backLabel="Settings"
-			/>
+			<DetailHeading title="Integration credentials" back="/settings" backLabel="Settings" />
 			<FormSection title="Issue a credential">
 				{token && (
 					<div className="rounded-lg border p-3 text-sm">

@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/admin/page-heading";
 import { redirectInvalidPages } from "@/lib/pagination-redirect";
 import { pageSearchDefaults } from "@/lib/pagination";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
@@ -20,22 +21,19 @@ const CategoryList = () => {
 	const update = (next: typeof search) => navigate({ search: next });
 	const clear = () => update({ q: "", page: 1, sort, perPage: search.perPage });
 	return (
-		<div className="flex flex-col gap-4">
-			<h1 className="sr-only">Categories</h1>
-			<div className="flex flex-wrap items-center justify-between gap-2">
-				<div className="min-w-0 flex-1 basis-48">
-					<ListControls
-						search={search}
-						placeholder="Search categories"
-						readSearch={(form) => categorySearchSchema.parse(Object.fromEntries(form))}
-						onSearch={update}
-						onClear={q ? clear : undefined}
-					/>
-				</div>
+		<>
+			<PageHeading>
 				{can(staff.role, "manageCommerce") && (
 					<NewRecord to="/categories/new" label="Add category" />
 				)}
-			</div>
+			</PageHeading>
+			<ListControls
+				search={search}
+				placeholder="Search categories"
+				readSearch={(form) => categorySearchSchema.parse(Object.fromEntries(form))}
+				onSearch={update}
+				onClear={q ? clear : undefined}
+			/>
 			<CategoryTable
 				sorting={listSorting(search, "name.asc", categorySearchSchema, update)}
 				rows={rows}
@@ -49,7 +47,7 @@ const CategoryList = () => {
 				}
 			/>
 			<ListPagination total={total} search={search} onSearch={update} />
-		</div>
+		</>
 	);
 };
 

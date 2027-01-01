@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/admin/page-heading";
 import { redirectInvalidPages } from "@/lib/pagination-redirect";
 import { pageSearchDefaults } from "@/lib/pagination";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
@@ -12,7 +13,7 @@ const OrdersPage = () => {
 	const navigate = Route.useNavigate();
 	return (
 		<>
-			<h1 className="sr-only">Orders</h1>
+			<PageHeading />
 			<OrderList
 				{...data}
 				search={search}

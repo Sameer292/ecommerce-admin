@@ -7,12 +7,7 @@ import { CollectionForm } from "@/features/catalog/collection-form";
 
 const NewCollectionPage = () => (
 	<>
-		<DetailHeading
-			title="Add collection"
-			description="Create a group for related products."
-			back="/collections"
-			backLabel="Collections"
-		/>
+		<DetailHeading title="Add collection" back="/collections" backLabel="Collections" />
 		<CollectionForm options={Route.useLoaderData()} editable />
 	</>
 );

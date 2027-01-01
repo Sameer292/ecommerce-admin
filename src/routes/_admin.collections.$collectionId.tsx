@@ -18,12 +18,7 @@ const CollectionPage = () => {
 
 	return (
 		<>
-			<DetailHeading
-				title={collection.name}
-				description="Collection details"
-				back="/collections"
-				backLabel="Collections"
-			>
+			<DetailHeading title={collection.name} back="/collections" backLabel="Collections">
 				{editable && (
 					<DeleteRecord
 						id={collection.id}

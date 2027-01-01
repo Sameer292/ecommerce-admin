@@ -66,12 +66,8 @@ const CustomerPage = () => {
 	if (customer.mergedInto)
 		return (
 			<>
-				<DetailHeading
-					title="Customer merged"
-					description="The orders and storefront identities for this profile moved to another customer."
-					back="/customers"
-					backLabel="Customers"
-				/>
+				<DetailHeading title="Customer merged" back="/customers" backLabel="Customers" />
+				<p>The orders and storefront identities for this profile moved to another customer.</p>
 				<Link
 					to="/customers/$customerId"
 					params={{ customerId: customer.mergedInto }}
@@ -84,24 +80,15 @@ const CustomerPage = () => {
 	if (customer.anonymizedAt)
 		return (
 			<>
-				<DetailHeading
-					title="Anonymized customer"
-					description="Personal details have been removed."
-					back="/customers"
-					backLabel="Customers"
-				/>
+				<DetailHeading title="Anonymized customer" back="/customers" backLabel="Customers" />
+				<p>Personal details have been removed.</p>
 				<CustomerSummary summary={summary} currency={store.currency} zone={store.timeZone} />
 				<CustomerOrders />
 			</>
 		);
 	return (
 		<>
-			<DetailHeading
-				title={customer.name}
-				description={customer.email}
-				back="/customers"
-				backLabel="Customers"
-			>
+			<DetailHeading title={customer.name} back="/customers" backLabel="Customers">
 				{canEdit && (
 					<a
 						className={buttonVariants({ variant: "outline" })}

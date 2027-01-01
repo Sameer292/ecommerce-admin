@@ -8,12 +8,7 @@ const StaffPage = () => {
 	const account = Route.useLoaderData();
 	return (
 		<>
-			<DetailHeading
-				title={account.name}
-				description={account.email}
-				back="/team"
-				backLabel="Team"
-			/>
+			<DetailHeading title={account.name} metadata={account.email} back="/team" backLabel="Team" />
 			<StaffAccessForm key={account.id} account={account} />
 			{account.role !== "superuser" &&
 				account.linked &&

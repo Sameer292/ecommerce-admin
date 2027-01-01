@@ -13,7 +13,7 @@ const TeamPage = () => {
 	const navigate = Route.useNavigate();
 	return (
 		<>
-			<PageHeading title="Team" description="Create staff accounts and manage their access.">
+			<PageHeading>
 				<NewRecord to="/team/new" label="Add staff member" />
 			</PageHeading>
 			<TeamList {...data} search={search} onSearch={(search) => navigate({ search })} />

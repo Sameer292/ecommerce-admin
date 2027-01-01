@@ -25,7 +25,7 @@ export const AuthLayout = ({
 			</div>
 			<Card size="sm" className="gap-6 p-5 sm:p-6">
 				<CardHeader className="px-0">
-					<h1 className="font-heading text-2xl font-semibold">{title}</h1>
+					<h1 className="font-heading text-xl font-bold">{title}</h1>
 					<CardDescription>{description}</CardDescription>
 				</CardHeader>
 				<CardContent className="px-0">

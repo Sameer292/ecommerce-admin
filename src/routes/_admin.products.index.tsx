@@ -16,10 +16,7 @@ const ProductsPage = () => {
 	const navigate = Route.useNavigate();
 	return (
 		<>
-			<PageHeading
-				title="Products"
-				description="Manage items, pricing, and visibility across your catalog."
-			>
+			<PageHeading>
 				{can(staff.role, "manageCommerce") && (
 					<div className="flex w-full flex-wrap items-center justify-between gap-2 md:ml-auto md:w-auto">
 						<Link

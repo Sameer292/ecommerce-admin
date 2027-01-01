@@ -4,10 +4,8 @@ import { buttonVariants } from "@/components/ui/button";
 
 const AccessDenied = () => (
 	<>
-		<PageHeading
-			title="Access denied"
-			description="Your staff role does not have access to this page."
-		/>
+		<PageHeading />
+		<p>Your staff role does not have access to this page.</p>
 		<div>
 			<Link to="/dashboard" className={buttonVariants({ variant: "outline" })}>
 				Back to dashboard

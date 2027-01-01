@@ -73,7 +73,7 @@ const ProductPage = () => {
 		<>
 			<DetailHeading
 				title={product.name}
-				description={`SKU ${product.sku}`}
+				metadata={`SKU ${product.sku}`}
 				back="/products"
 				backLabel="Products"
 			>

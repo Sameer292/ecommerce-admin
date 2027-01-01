@@ -14,13 +14,6 @@ const NewProductPage = () => {
 		<>
 			<DetailHeading
 				title={variantOf ? "Add product variant" : draft ? "Duplicate product" : "Add product"}
-				description={
-					variantOf
-						? "Set the options, SKU, price, and image. Adjust this variant’s stock from Inventory after saving."
-						: draft
-							? "Enter a new SKU and review the draft before saving."
-							: "Set up a new catalog item."
-				}
 				back="/products"
 				backLabel="Products"
 			/>

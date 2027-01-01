@@ -24,12 +24,7 @@ const Synchronization = () => {
 	const navigate = Route.useNavigate();
 	return (
 		<>
-			<DetailHeading
-				title="Synchronization failures"
-				description="Retry conflicting or failed order imports and payment updates from the storefront."
-				back="/orders"
-				backLabel="Orders"
-			/>
+			<DetailHeading title="Synchronization failures" back="/orders" backLabel="Orders" />
 			<DataTable
 				label="Synchronization failures"
 				empty="No unresolved synchronization failures."

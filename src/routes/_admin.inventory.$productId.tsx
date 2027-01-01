@@ -41,7 +41,7 @@ const StockPage = () => {
 		<>
 			<DetailHeading
 				title={product.name}
-				description={`Inventory · SKU ${product.sku}`}
+				metadata={`SKU ${product.sku}`}
 				back="/inventory"
 				backLabel="Inventory"
 			/>
